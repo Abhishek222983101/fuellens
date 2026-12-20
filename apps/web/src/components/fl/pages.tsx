@@ -53,7 +53,7 @@ export function LotPage({ code }: { code: string }) {
     <Section>
       <div className="grid gap-4 md:grid-cols-3">
         <div className={card}><div className="text-[13px] text-muted-foreground">Early: camera</div><div className="font-mono text-[28px]">{c.mean.toFixed(1)} %</div><div className={mono}>90% interval {c.lo.toFixed(0)}–{c.hi.toFixed(0)} · raw reading {L.cam.toFixed(1)}</div><DataTag kind="estimate" /></div>
-        <div className={card}><div className="text-[13px] text-muted-foreground">Late: boiler response (stand-in)</div><div className="font-mono text-[28px]">{b.mean.toFixed(1)} %</div><div className={mono}>±{b.sd.toFixed(1)} · confirmed about 22 min after loading</div><DataTag kind="sim" /></div>
+        <div className={card}><div className="text-[13px] text-muted-foreground">Late: boiler response (learned, simulated data)</div><div className="font-mono text-[28px]">{b.mean.toFixed(1)} %</div><div className={mono}>±{b.sd.toFixed(1)} · confirmed about 22 min after loading</div><DataTag kind="sim" /></div>
         <div className={`${card} border-confirmed/40`}><div className="text-[13px] text-muted-foreground">Fused</div><div className="font-mono text-[28px] text-confirmed">{f.mean.toFixed(1)} %</div><div className={mono}>90% interval {f.lo.toFixed(0)}–{f.hi.toFixed(0)} · energy {lhvAr(FUELS["rice-husk-like"], f.mean / 100).toFixed(1)} MJ/kg</div><DataTag kind="confirmed" /></div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3 text-[14px]"><span className="text-muted-foreground">Simulated truth {L.w_true.toFixed(1)} %{L.oven != null ? ` · oven sample ${L.oven}` : ""}</span><DataTag kind="sim" /></div>
@@ -124,14 +124,16 @@ export function PassportPage({ code }: { code: string }) {
 }
 export function PassportCard({ code }: { code: string }) {
   const [ev, setEv] = useState<PEvent[]>([]), [res, setRes] = useState<{ ok: boolean; brokenAtSeq?: number; head?: string } | null>(null), [tick, setTick] = useState(0), [tampered, setTampered] = useState(false);
-  useEffect(() => { passportFor(code).then((c) => { setEv(c); setRes(null); setTampered(false); }); }, [code]);
+  const [src, setSrc] = useState("");
+  useEffect(() => { fetch(`/api/passport/${encodeURIComponent(code)}`).then((r) => (r.ok ? r.json() : null)).then(async (j) => { const c: PEvent[] = j?.chain ?? (await passportFor(code)); setSrc(j?.chain ? "stored in the database" : "built in your browser from the simulated scenario"); setEv(c); setRes(null); setTampered(false); }).catch(async () => { setEv(await passportFor(code)); setSrc("built in your browser from the simulated scenario"); }); }, [code]);
   const shown = useMemo(() => tampered ? ev.map((e) => e.seq === 3 ? { ...e, payload: { ...e.payload, tampered: true } } : e) : ev, [ev, tampered]);
   async function verify() { setRes(null); for (let k = 1; k <= shown.length; k++) { setTick(k); await new Promise((r) => setTimeout(r, 140)); } setRes(await verifyChain(code, shown)); }
   return (
     <div className="mx-auto max-w-2xl rounded-sm border border-hairline-strong bg-ash p-6 shadow-[0_1px_0_rgb(9_9_11/.06)]">
       <div className="flex items-baseline justify-between"><div className="font-mono text-[15px] font-semibold">{code}</div><DataTag kind="sim" /></div>
+      <div className="mt-1 text-[12px] text-muted-foreground">Chain {src || "loading"}</div>
       <ol className="mt-4 space-y-1.5 font-mono text-[12.5px]">{shown.map((e) => <li key={e.seq} className={`flex gap-2 ${tick >= e.seq || res ? "" : "opacity-40"} ${res && !res.ok && res.brokenAtSeq === e.seq ? "text-risk" : ""}`}><span className="w-5">{e.seq}.</span><span className="w-36">{e.type}</span><span className="text-muted-foreground">{e.hash.slice(0, 10)}…{e.hash.slice(-4)}</span>{res && !res.ok && res.brokenAtSeq === e.seq && <b>◄ chain breaks here</b>}</li>)}</ol>
-      <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" onClick={verify} className="h-10 rounded-md bg-brand px-4 text-[14px] font-medium text-brand-ink hover:bg-brand-hover">Verify</button>
+      <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" onClick={verify} disabled={!ev.length} className="h-10 rounded-md bg-brand disabled:opacity-50 px-4 text-[14px] font-medium text-brand-ink hover:bg-brand-hover">Verify</button>
         <button type="button" onClick={() => { setTampered((t) => !t); setRes(null); setTick(0); }} className="h-10 rounded-md border border-hairline-strong px-4 text-[14px] hover:bg-surface-2">{tampered ? "Restore the chain" : "Break the chain"}</button>
         {res?.ok && <span role="status" className="stamp-in inline-flex items-center rounded-full border-2 border-stamp px-3 py-1 font-mono text-[12px] font-semibold text-stamp">CHAIN INTACT · {ev.length} events</span>}
         {res && !res.ok && <span role="status" className="font-mono text-[12.5px] text-risk">No seal. Event {res.brokenAtSeq} does not match its hash.</span>}</div>

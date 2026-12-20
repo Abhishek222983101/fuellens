@@ -42,7 +42,7 @@ Full table with evidence: [`docs/04-DELIVERY/CURRENT-STATE.md`](docs/04-DELIVERY
 |---|---|
 | Camera, raw (all 24 lots; drift injected from lot 13) | 3.5 |
 | Camera, self-corrected (all 24 lots) | 2.9 |
-| Boiler-only (stand-in) | 0.6 |
+| Boiler-only (learned TCN, simulated) | 0.6 |
 | Fused | 0.7 |
 On the 12 drifted lots alone the raw camera error is 5.9 and the self-corrected error is 1.7 (generated in `ml/report.md`). **Vision baseline on real public images** (wood chips, oven-dry labels, 8-epoch CPU baseline): in-domain error 8.2 pts vs 12.2 for guessing the mean; on an unseen source 11.7 pts (R² 0.03); 90 % intervals cover 90 % in-domain but 72 % under source shift. Targets (5 and 8 pts) are **not met**. The honest reading of the simulation: in this simulation the boiler channel is precise, so the camera's value is answering ~22 minutes earlier and staying calibrated, not beating the boiler at the end. Real numbers need real data. Details: [`/model`](https://fuellens-sage.vercel.app/model).
 
@@ -60,7 +60,7 @@ Stack: Next.js (App Router) on Vercel, TypeScript core libraries, Python Fuel Tw
 ## Run it
 ```bash
 pnpm install && pnpm dev          # http://localhost:3000
-pnpm test                         # 19 unit tests
+pnpm test                         # 23 unit tests (4 hit the live database)
 pnpm --filter @fl/web build && pnpm --filter @fl/web e2e   # 13 Playwright tests
 python3 -I ml/fuelsim/twin.py     # regenerate the simulated scenario
 python3 -I ml/reference/indirect_efficiency.py   # the efficiency reference table

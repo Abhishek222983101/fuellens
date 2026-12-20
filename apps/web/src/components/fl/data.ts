@@ -21,7 +21,7 @@ export async function passportFor(code: string): Promise<PEvent[]> {
     { type: "imaged", ts: ts(L.t0 - 1), payload: { frames: 8, gate: "pass", tag: "sim" } },
     { type: "estimated", ts: ts(L.t0), payload: { moisture_pct: [r1(s0.camera[i]?.lo ?? L.cam - 4), r1(s0.camera[i]?.mean ?? L.cam), r1(s0.camera[i]?.hi ?? L.cam + 4)], kind: "estimate", method: "camera (simulated reading)" } },
     { type: "fed", ts: ts(L.t0 + 5), payload: { feed_min: 20 } },
-    { type: "boiler_confirmed", ts: ts(L.t0 + 62), payload: { moisture_pct: [r1(fin.boilerOnly[i].lo), r1(fin.boilerOnly[i].mean), r1(fin.boilerOnly[i].hi)], method: "boiler-response stand-in", tag: "sim" } },
+    { type: "boiler_confirmed", ts: ts(L.t0 + 62), payload: { moisture_pct: [r1(fin.boilerOnly[i].lo), r1(fin.boilerOnly[i].mean), r1(fin.boilerOnly[i].hi)], method: "boiler-response model (TCN, trained on simulated episodes)", tag: "sim" } },
     { type: "calibrated", ts: ts(L.t0 + 64), payload: { alpha: r1(fin.cal.a), beta: Math.round(fin.cal.b * 100) / 100, frozen: fin.cal.frozen } },
   ];
   if (L.oven != null) ev.push({ type: "oven_sample", ts: ts(L.t0 + 240), payload: { moisture_pct: L.oven, standard: "IS 17655 (simulated sample)", tag: "sim" } });

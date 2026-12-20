@@ -1,11 +1,9 @@
-import { verifyObs } from "@/lib/core/ingest";
+import { hasDb } from "@/lib/server/db";
+import { ingest } from "@/lib/server/ingest-db";
 
-/** Demo ingest: verifies the signature, sequence and time window. State is in memory and NOT persisted (the database-backed version is not built). */
-const DEMO_SECRET = process.env.STATION_SECRET_KEY ?? "";
-const stations = new Map([["S-DEMO", { secret: DEMO_SECRET, lastSeq: 0 }]]);
+/** Signed station ingest: verifies HMAC, sequence, window; stores the observation and appends a passport event; quarantines rejects. */
 export async function POST(req: Request) {
-  if (DEMO_SECRET.length < 32) return Response.json({ error: "Ingest is not configured." }, { status: 503 });
-  const v = await verifyObs(await req.text(), stations);
-  if (v.ok) return Response.json({ ok: true, persisted: false, note: "Verified. This demo endpoint does not store readings." });
-  return Response.json({ error: v.reason, expected_seq: v.expectedSeq }, { status: v.status });
+  if (!hasDb()) return Response.json({ error: "Ingest is not configured." }, { status: 503 });
+  try { const r = await ingest(await req.text()); return Response.json(r.body, { status: r.status }); }
+  catch (e) { console.error(e); return Response.json({ error: "Something went wrong. Try again." }, { status: 500 }); }
 }

@@ -40,6 +40,7 @@ test("advisor: shield refuses an unsafe setpoint and names the rule", async ({ p
 
 test("passport: verify seals, tamper names the event, restore verifies again", async ({ page }) => {
   await page.goto("/passport/LOT-DEMO-0042");
+  await expect(page.getByText(/Chain (stored in the database|built in your browser)/)).toBeVisible();
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByText(/CHAIN INTACT/)).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Break the chain" }).click();

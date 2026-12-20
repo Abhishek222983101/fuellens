@@ -1,0 +1,60 @@
+{
+ "simulated": true,
+ "note": "Trained and tested on Fuel Twin v1 episodes only. Says nothing about a real boiler.",
+ "train_episodes": 200,
+ "models": {
+  "mean-predictor": {
+   "in_range": {
+    "mae": 9.080448826905858,
+    "rmse": 10.43310463768843,
+    "coverage90": 0.9210144927536232
+   },
+   "stress": {
+    "mae": 8.628278179459828,
+    "rmse": 10.195174863313039,
+    "coverage90": 0.9112318840579711
+   },
+   "conformal_halfwidth90": 16.37092595286335
+  },
+  "physics-feature (steam/feed, O2)": {
+   "in_range": {
+    "mae": 2.134438713800913,
+    "rmse": 3.940376901092361,
+    "coverage90": 0.9077898550724638
+   },
+   "stress": {
+    "mae": 2.576702586468792,
+    "rmse": 3.887685798806971,
+    "coverage90": 0.8340579710144927
+   },
+   "conformal_halfwidth90": 4.0665305640422424
+  },
+  "gradient boosting": {
+   "in_range": {
+    "mae": 1.2793244561749875,
+    "rmse": 2.759218332200102,
+    "coverage90": 0.907608695652174
+   },
+   "stress": {
+    "mae": 1.546594493365554,
+    "rmse": 2.6403522189878905,
+    "coverage90": 0.8418478260869565
+   },
+   "conformal_halfwidth90": 2.408480453364314
+  },
+  "TCN": {
+   "in_range": {
+    "mae": 0.9826020972380172,
+    "rmse": 2.260350989342164,
+    "coverage90": 0.9090579710144927
+   },
+   "stress": {
+    "mae": 1.0791424612254403,
+    "rmse": 2.032995237019775,
+    "coverage90": 0.8713768115942029
+   },
+   "conformal_halfwidth90": 1.795013118747086
+  }
+ },
+ "best": "TCN"
+}
