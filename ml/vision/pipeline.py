@@ -9,7 +9,8 @@ def fetch():
     if any(RAW.rglob("*.jpg")) or any(RAW.rglob("*.png")): return
     meta = json.load(urllib.request.urlopen(f"https://zenodo.org/api/records/{REC}", timeout=60))
     files = meta["files"]; total = sum(f["size"] for f in files); print("files", [(f["key"], f["size"]) for f in files])
-    if total > 3.5e9: sys.exit("dataset larger than 3.5 GB, aborting")
+    free = os.statvfs(RAW).f_bavail * os.statvfs(RAW).f_frsize
+    if total > 2.0e9 or total * 2.2 > free: sys.exit(f"dataset {total/1e9:.1f} GB vs {free/1e9:.1f} GB free: aborting to protect the disk")
     for f in files:
         dst = RAW / f["key"]
         if not dst.exists(): urllib.request.urlretrieve(f["links"]["self"], dst)
