@@ -1,0 +1,37 @@
+[
+ {
+  "variant": "Full system",
+  "fused_all": 0.44837980905464053,
+  "fused_drifted": 0.5990255107021584,
+  "camera_all": 2.7553834120962217,
+  "camera_drifted": 1.8994872448131819
+ },
+ {
+  "variant": "No self-calibration",
+  "fused_all": 0.8926545425407632,
+  "fused_drifted": 1.233963243002172,
+  "camera_all": 3.4479166666666674,
+  "camera_drifted": 5.876666666666668
+ },
+ {
+  "variant": "Delay-unaware (kernel assumes 0 min delay)",
+  "fused_all": 3.2473205476385307,
+  "fused_drifted": 3.4429941332867617,
+  "camera_all": 2.698447609152408,
+  "camera_drifted": 2.915244051043167
+ },
+ {
+  "variant": "No boiler (raw camera only)",
+  "fused_all": 3.4479166666666674,
+  "fused_drifted": 5.876666666666668,
+  "camera_all": 3.4479166666666674,
+  "camera_drifted": 5.876666666666668
+ },
+ {
+  "variant": "No camera (boiler-only)",
+  "fused_all": 0.5853620746182253,
+  "fused_drifted": 0.5501027371247366,
+  "camera_all": null,
+  "camera_drifted": null
+ }
+]

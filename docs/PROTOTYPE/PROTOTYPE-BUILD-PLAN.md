@@ -4,7 +4,7 @@ status: planned
 last_updated: 2026-12-20
 ---
 # FuelLens prototype: build plan (phases P0–P12)
-> **Status 20 Dec 2026: P0, P6, P9 done; P7, P10 mostly; P1, P2, P3, P8 partial; P4, P5, P11, P12 not done.** The authoritative table is `../04-DELIVERY/CURRENT-STATE.md`.
+> **Status 21 Dec 2026: P0–P10 and P12 done on the data available (limits in CURRENT-STATE); P11 is software-only because no hardware exists. Not done: Indian-fuel data, real boiler data, rig, 21st integration.** The authoritative table is `../04-DELIVERY/CURRENT-STATE.md`.
 
 Builds `PROTOTYPE-ARCHITECTURE.md` per `PROTOTYPE-IMPLEMENTATION-PLAN.md`; look and pages: `PROTOTYPE-UI-MAP.md`. Paste-in session prompt: `../04-DELIVERY/BUILD-PROMPT.md`.
 

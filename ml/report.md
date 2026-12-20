@@ -40,3 +40,30 @@ Trained and tested on Fuel Twin v1 episodes only. Says nothing about a real boil
 
 ## Not evaluated
 Real-plant response, any Indian-fuel images (none), hardware rig.
+
+## Hypotheses
+| Hypothesis | Measured | Result |
+|---|---|---|
+| H1a image-only moisture, in-domain, error <= 5 pts | 8.18 pts | NOT MET |
+| H1b unseen source, error <= 8 pts | 11.72 pts | NOT MET |
+| H2 fused error <= 3 pts and below camera-only (simulated) | 0.45 vs camera 2.76 | MET (simulated) |
+| H3a conformal coverage >= 88 %, in-domain (real images) | 90 % | MET |
+| H3b conformal coverage >= 88 %, unseen source | 72 % | NOT MET |
+| H3c ACI coverage on simulated camera stream | 94 % | MET (simulated) |
+| H4 early answer before the boiler can confirm | camera answers at loading; boiler about 22 min later | BY CONSTRUCTION (simulated) |
+| H5 slag-risk forecast AUROC >= 0.8 | no trained forecaster (documented prior only) | NOT EVALUATED |
+| H6 planner efficiency gain over fixed O2 6.5 % (model-internal) | +0.34 pts | MODEL-INTERNAL: planner and score share one heat-loss model; not evidence of real savings |
+| H7 any edit to a passport is located at its exact event | tested in browser and independent script, and on stored chains | MET |
+| H8 camera drift recovered; biased boiler freezes calibration | drifted-lot error 5.88 -> 1.90; guard froze | MET (simulated) |
+
+## Fusion ablations (simulated scenario; error in moisture points, final step)
+| Variant | all lots | drifted lots |
+|---|---|---|
+| Full system | 0.45 | 0.60 |
+| No self-calibration | 0.89 | 1.23 |
+| Delay-unaware (kernel assumes 0 min delay) | 3.25 | 3.44 |
+| No boiler (raw camera only) | 3.45 | 5.88 |
+| No camera (boiler-only) | 0.59 | 0.55 |
+
+## Honest limits
+Vision: wood chips only, 8 epochs, untuned. Response models and fusion: simulated data only, a twin cleaner than a plant. No Indian-fuel images, no real boiler data, no hardware rig. The wide gaps between simulated and real performance are the main risk and the reason the next step is a plant pilot.
