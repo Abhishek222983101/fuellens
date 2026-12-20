@@ -60,7 +60,7 @@ Stack: Next.js (App Router) on Vercel, TypeScript core libraries, Python Fuel Tw
 ## Run it
 ```bash
 pnpm install && pnpm dev          # http://localhost:3000
-pnpm test                         # 14 unit tests
+pnpm test                         # 19 unit tests
 pnpm --filter @fl/web build && pnpm --filter @fl/web e2e   # 13 Playwright tests
 python3 -I ml/fuelsim/twin.py     # regenerate the simulated scenario
 python3 -I ml/reference/indirect_efficiency.py   # the efficiency reference table
