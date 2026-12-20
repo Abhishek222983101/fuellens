@@ -8,6 +8,8 @@ import { onlineAci } from "@/lib/core/conformal";
 import { qualityGate } from "@/lib/core/gate";
 import { Gauge } from "@/components/ui/x21/gauge";
 import { Milestones } from "@/components/ui/x21/milestones";
+import { CompareTable } from "@/components/ui/x21/compare";
+import { MATRIX_COLUMNS, MATRIX_ROWS } from "./matrix";
 import V from "@/content/data/vision.json";
 import R from "@/content/data/response.json";
 import AB from "@/content/data/ablation.json";
@@ -24,7 +26,6 @@ export function BusinessPage() {
   const o = kind === "pellet" ? { lhv: 16, eff: 0.8 } : { lhv: 12, eff: 0.75 };
   const sp = fuelSpend({ tph, ...o, priceRsKg: price }), yr = sp.rs * (save / 100), cost1 = 1.5e5 + 12 * 12000;
   const tiers = [["Observe", "Fuel Radar, passport, supplier scorecard, station kit", "₹1.2–1.8 L kit + ₹10–15k / month"], ["Advise", "+ slag forecast, air/feed advice, blend advisor", "+ ₹10k / month, or 10–20 % of verified saving"], ["Evidence", "+ CCTS evidence pack, sampling-plan support, auditor access", "+ ₹10–15k / month"], ["OEM module", "Embedded in an EDGE-Live-style platform", "per connected boiler licence"]];
-  const rows = [["Thermax EDGE Live", "no", "partial", "no", "no", "no"], ["Forbes Marshall EverSense", "no", "no", "no", "no", "no"], ["Yield Dynamics TC-APC", "no", "yes", "no", "no", "no"], ["NIR / X-ray analysers", "yes (certified)", "no", "n/a", "n/a", "partial"], ["FuelLens (prototype)", "yes (± interval)", "yes (TCN, simulated data)", "yes", "model interval", "yes"]];
   return (<>
     <PageHeader eyebrow="Business" title="Value per boiler, and what we would charge.">Every price on this page is a hypothesis to test in customer interviews. The fuel arithmetic is derived from published inputs and is linear in boiler size.</PageHeader>
     <Section>
@@ -47,7 +48,7 @@ export function BusinessPage() {
       <h2 className="mt-12 font-display text-[28px]">Pricing tiers <DataTag kind="hypothesis" /></h2>
       <div className="mt-4 grid gap-4 md:grid-cols-4">{tiers.map(([n, d, p]) => <div key={n} className={card}><div className="font-display text-[22px]">{n}</div><p className="mt-1 text-[13.5px] text-muted-foreground">{d}</p><div className="mt-3 font-mono text-[12.5px]">{p}</div></div>)}</div>
       <h2 className="mt-12 font-display text-[28px]">Where we stand against what exists</h2>
-      <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-[13.5px]"><thead className="text-muted-foreground"><tr><th className="py-2">Product</th><th>Fuel estimate before burn</th><th>Fuel from boiler response</th><th>Camera self-calibrates</th><th>Calibrated intervals</th><th>Evidence ledger</th></tr></thead><tbody>{rows.map((r) => <tr key={r[0]} className={`border-t border-hairline ${r[0].startsWith("FuelLens") ? "bg-brand-soft" : ""}`}>{r.map((c, i) => <td key={i} className="py-2 pr-3">{c}</td>)}</tr>)}</tbody></table></div>
+      <div className="mt-4"><CompareTable columns={MATRIX_COLUMNS} rows={MATRIX_ROWS} /></div>
       <p className="mt-3 max-w-3xl text-[13px] text-muted-foreground">Where we lose: certified analyser accuracy, installed base, service network, supervisory control. Boiler-response fuel sensing is published and sold by others; our contribution is the early + late fusion, the self-calibration and the evidence ledger. Sources: <a className="underline" href={`${GH}/docs/01-BUSINESS/RESEARCH.md`}>research fact base</a>.</p>
     </Section></>);
 }

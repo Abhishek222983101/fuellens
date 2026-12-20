@@ -1,6 +1,6 @@
 ---
 doc: components
-status: 24 of 24 fetched on 20 Dec 2026; 3 integrated 21 Dec (Gauge, Data Stream, Milestone Timeline), the rest not used
+status: 24 of 24 fetched on 20 Dec 2026; 5 integrated 21 Dec (Gauge, Data Stream, Milestone Timeline, Lens reveal, Comparison table), the rest not used
 last_updated: 2026-12-20
 ---
 # FuelLens components: 21st.dev plan
@@ -78,3 +78,5 @@ shadcn/ui on Radix (Button, Input, Tabs, Accordion FAQ, Dialog/Sheet, Table, Son
 | Data Stream (educalvolpz, 18429) | `/live` reading stream fed by `/api/stream` | scanlines, corner marks and fade animation removed (the animation tripped the contrast check); contrast raised |
 | Milestone Timeline (uiable, 29502) | `/roadmap` path from here | rewritten as a data-driven list, our colours and type, `motion/react` instead of framer-motion |
 Source files are in `apps/web/src/components/ui/x21/` with a link back to each 21st page in the first line. Not integrated (and why): Range Slider is two-thumb, our what-if needs one; Notification Stack is a random-notification demo; Calendar Heatmap, Lens reveal and the rest were skipped to keep the build small and fast. Licence is not shown by the CLI: see each source page before redistributing.
+| Lens reveal (xevrion, 52878) | landing hero | demo removed; hidden layer is a darkened grid with the model readouts; keyboard and touch support kept |
+| Comparison table (layout of 26827) | landing and `/business` | rebuilt with our tokens and icons; one shared data file |

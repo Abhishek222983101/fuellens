@@ -4,7 +4,8 @@ import AxeBuilder from "@axe-core/playwright";
 test("landing: lens hero, keyboard spots, judge tour link", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Know the fuel before it burns." })).toBeVisible();
-  await page.getByRole("button", { name: /^Moisture:/ }).click();
+  const lens = page.getByRole("group", { name: "Fuel tray with a movable lens" });
+  await lens.focus(); await page.keyboard.press("ArrowRight");
   await expect(page.getByText("Demo data").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the judge tour" }).first()).toBeVisible();
 });
