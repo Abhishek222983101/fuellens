@@ -1,0 +1,11 @@
+name: sim-station
+on: { workflow_dispatch: {} }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/station-sim.mjs ${{ vars.SITE_URL }} 1 ${{ vars.NEXT_SEQ }}
+        env: { DEMO_STATION_SECRET: "${{ secrets.DEMO_STATION_SECRET }}" }

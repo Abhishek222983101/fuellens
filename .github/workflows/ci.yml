@@ -1,0 +1,29 @@
+name: ci
+on: { push: { branches: [main] }, pull_request: {} }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @fl/web lint
+      - run: pnpm --filter @fl/web typecheck
+      - run: pnpm --filter @fl/web test   # database tests skip themselves when DATABASE_URL_UNPOOLED is not set
+      - run: pnpm --filter @fl/web build
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++17 -Wall -Wextra -o test_safety firmware/test/test_safety.cpp && ./test_safety
+  python-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy
+      - run: python3 -I ml/reference/indirect_efficiency.py > /dev/null
+      - run: python3 ml/fusion_ref/fusion.py && git diff --exit-code apps/web/tests/vectors/fusion.json

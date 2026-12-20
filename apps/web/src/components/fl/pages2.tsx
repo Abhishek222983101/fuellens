@@ -5,6 +5,7 @@ import { PageHeader, Section, DataTag } from "@/components/kit";
 import { LOTS, STEPS } from "./data";
 import { fuelSpend } from "@/lib/core/fuelmodel";
 import { onlineAci } from "@/lib/core/conformal";
+import { qualityGate } from "@/lib/core/gate";
 import V from "@/content/data/vision.json";
 import R from "@/content/data/response.json";
 import { PROOFS } from "@/content/proofs";
@@ -114,7 +115,42 @@ export function StatusPage() {
   return (<><PageHeader eyebrow="Status" title="What is running right now.">Honest and short.</PageHeader><Section><ul className="divide-y divide-hairline rounded-xl border border-hairline bg-surface">{rows.map(([a, b, k]) => <li key={a} className="flex items-center justify-between px-4 py-3 text-[15px]"><span>{a}</span><span className="flex items-center gap-3 text-muted-foreground">{b}<DataTag kind={k} /></span></li>)}</ul></Section></>);
 }
 
+type Try = { gate: { ok: boolean; reasons: string[]; metrics: { sharpness: number; meanGray: number; saturatedFrac: number } }; pred?: number; ms?: number; img: string };
+let ortLoad: Promise<unknown> | null = null;
+const loadOrt = () => (ortLoad ??= new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/ort/ort.wasm.min.js"; s.onload = () => res((window as unknown as { ort: unknown }).ort); s.onerror = () => rej(new Error("could not load the runtime")); document.head.appendChild(s); }));
 export function TryPage() {
-  return (<><PageHeader eyebrow="Try a photo" title="Type and moisture, with an interval.">This page needs the vision model, which is not trained yet. It needs oven-labelled images of Indian residues, which have not been collected.</PageHeader>
-    <Section><div className={`${card} max-w-2xl`}><DataTag kind="future" /><p className="mt-3 text-[15px] text-muted-foreground">When it exists, a photo dropped here runs through a quality gate and a MobileNetV2 model in your browser, and returns type and moisture as a range. Until then, see the <Link className="underline" href="/live">simulated live page</Link> to watch camera and boiler estimates fuse, and the <Link className="underline" href="/model">model card</Link> for what is and is not trained.</p></div></Section></>);
+  const [r, setR] = useState<Try | null>(null), [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  async function run(file: File) {
+    setBusy(true); setErr(""); setR(null);
+    try {
+      const bmp = await createImageBitmap(file), cv = document.createElement("canvas"), g2 = document.createElement("canvas");
+      cv.width = cv.height = 224; cv.getContext("2d")!.drawImage(bmp, 0, 0, 224, 224);
+      const gw = Math.min(160, bmp.width), gh = Math.round((gw * bmp.height) / bmp.width); g2.width = gw; g2.height = gh; g2.getContext("2d")!.drawImage(bmp, 0, 0, gw, gh);
+      const gate = qualityGate(g2.getContext("2d")!.getImageData(0, 0, gw, gh).data, gw, gh), img = cv.toDataURL("image/jpeg", 0.8);
+      if (!gate.ok) { setR({ gate, img }); return; }
+      const px = cv.getContext("2d")!.getImageData(0, 0, 224, 224).data, f = new Float32Array(3 * 224 * 224), mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225];
+      for (let i = 0; i < 224 * 224; i++) for (let c = 0; c < 3; c++) f[c * 224 * 224 + i] = (px[i * 4 + c] / 255 - mean[c]) / std[c];
+      const ort = (await loadOrt()) as { env: { wasm: { wasmPaths: string; numThreads: number } }; InferenceSession: { create: (u: string, o: object) => Promise<{ run: (x: object) => Promise<Record<string, { data: Float32Array }>> }> }; Tensor: new (t: string, d: Float32Array, s: number[]) => object };
+      ort.env.wasm.wasmPaths = "/ort/"; ort.env.wasm.numThreads = 1;
+      const t0 = performance.now(), sess = await ort.InferenceSession.create("/models/vision-v1.onnx", { executionProviders: ["wasm"] });
+      const out = await sess.run({ input: new ort.Tensor("float32", f, [1, 3, 224, 224]) });
+      setR({ gate, img, pred: Math.min(100, Math.max(0, out.moisture01.data[0] * 100)), ms: performance.now() - t0 });
+    } catch (e) { setErr(e instanceof Error ? e.message : "Something went wrong."); } finally { setBusy(false); }
+  }
+  const q = V.conformal_halfwidth_pts_90;
+  return (<><PageHeader eyebrow="Try a photo" title="Type and moisture, with an interval.">The model runs in your browser; the photo never leaves your device. It was trained on public wood-chip images, so treat the answer as a demonstration, not a measurement of Indian fuel.</PageHeader>
+    <Section><div className="grid gap-4 md:grid-cols-2">
+      <div className={card}><label htmlFor="img" className="text-[13px] text-muted-foreground">Choose a photo of fuel on a plain tray, under even light</label>
+        <input id="img" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files?.[0] && run(e.target.files[0])} className="mt-2 block w-full text-[14px] file:mr-3 file:h-10 file:rounded-md file:border-0 file:bg-brand file:px-4 file:text-brand-ink" />
+        {busy && <p role="status" className="mt-3 text-[14px] text-muted-foreground">Running the quality gate and the model…</p>}{err && <p role="alert" className="mt-3 text-[14px] text-risk">{err}</p>}
+        <p className="mt-4 text-[12px] text-muted-foreground">Quality gate: rejects blurred, dark or clipped photos and says why (thresholds are starting points). SVG and other formats are refused.</p></div>
+      <div className={card}>{r ? <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={r.img} alt="Your photo, resized" className="mb-3 h-32 w-32 rounded-md border border-hairline object-cover" />
+        <div className="flex items-center gap-2 text-[13px] text-muted-foreground">Quality gate: <b className={r.gate.ok ? "text-good" : "text-risk"}>{r.gate.ok ? "passed" : "rejected"}</b></div>
+        {!r.gate.ok && <ul role="alert" className="mt-1 list-disc pl-5 text-[14px] text-risk">{r.gate.reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
+        {r.pred != null && <><div className="mt-3 font-mono text-[30px]">{r.pred.toFixed(0)} % <span className="text-[14px] text-muted-foreground">[{Math.max(0, r.pred - q).toFixed(0)}–{Math.min(100, r.pred + q).toFixed(0)}]</span></div><div className="mt-1 flex gap-2"><DataTag kind="estimate" /></div>
+          <p className="mt-3 text-[13px] text-muted-foreground">Moisture, wet basis, with a 90 % interval of ±{q.toFixed(0)} pts. On held-out wood-chip images the model error was {V.in_domain_test.mae.toFixed(1)} pts, and {V.cross_source_test.mae.toFixed(1)} pts on an unseen source; the interval covered {(V.coverage_in_domain * 100).toFixed(0)} % in-domain and only {(V.coverage_cross_source * 100).toFixed(0)} % on the unseen source. Inference {r.ms!.toFixed(0)} ms in your browser.</p></>}
+      </> : <p className="text-[14px] text-muted-foreground">Your result appears here.</p>}</div>
+    </div></Section></>);
 }

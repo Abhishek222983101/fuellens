@@ -6,6 +6,7 @@ import { ConfirmTimeline } from "./ConfirmTimeline";
 import { LOTS, STEPS, SERIES, DEMO_LOT, lotIndex, passportFor } from "./data";
 import { FUELS, efficiency, lhvAr, fuelSpend } from "@/lib/core/fuelmodel";
 import { check, DEFAULT_BAND } from "@/lib/core/shield";
+import { planO2, slagRisk, blendForMoisture } from "@/lib/core/advisor";
 import { verifyChain, type PEvent } from "@/lib/core/passport";
 
 const card = "rounded-xl border border-hairline bg-surface p-5";
@@ -17,6 +18,8 @@ const Stat = ({ k, v, tag }: { k: string; v: string; tag?: React.ReactNode }) =>
 
 export function LivePage() {
   const [i, setI] = useState(14);
+  const [tick, setTick] = useState<{ lot: string; fused: number; lo: number; hi: number } | null>(null);
+  useEffect(() => { const es = new EventSource("/api/stream"); es.onmessage = (m) => setTick(JSON.parse(m.data)); return () => es.close(); }, []);
   const f = fin.fused[i], c = fin.camera[i];
   return (<>
     <PageHeader eyebrow="Live · simulated station and boiler" title="A lot on the belt, and the boiler's answer.">Slate is what the camera thinks. Teal is the boiler-confirmed estimate. Press Replay and watch the band tighten when the boiler speaks, and the camera drift get corrected.</PageHeader>
@@ -27,6 +30,7 @@ export function LivePage() {
         <Stat k="Camera error, self-corrected" v={`${mae(fin.camera).toFixed(1)} pts`} tag={<DataTag kind="sim" />} />
         <Stat k="Fused error" v={`${mae(fin.fused).toFixed(1)} pts`} tag={<DataTag kind="sim" />} />
       </div>
+      <div className="mt-4 flex items-center gap-2 font-mono text-[12.5px] text-muted-foreground" role="status" aria-live="off"><DataTag kind="sim" />{tick ? <span>stream: {tick.lot} fused {tick.fused.toFixed(1)} % [{tick.lo.toFixed(0)}–{tick.hi.toFixed(0)}]</span> : <span>connecting to /api/stream…</span>}</div>
       <div className="mt-6"><ConfirmTimeline focus={i} /></div>
       <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.2fr]">
         <div className={card}>
@@ -114,7 +118,9 @@ export function AdvisorPage() {
           <div className="font-medium">{r.ok ? "Shield: allowed" : "Shield: refused"}</div>{!r.ok && <ul className="mt-1 list-disc pl-5 text-[14px]">{r.violated.map((v) => <li key={v}>{v}</li>)}</ul>}</div>
         <div className="mt-4 flex gap-2"><button type="button" onClick={() => setUnsafe(true)} className="h-10 rounded-md bg-brand px-4 text-[14px] font-medium text-brand-ink hover:bg-brand-hover">Ask for an unsafe setpoint</button><button type="button" onClick={() => setUnsafe(false)} className="h-10 rounded-md border border-hairline-strong px-4 text-[14px] hover:bg-surface-2">Back to the baseline</button></div>
         <p className="mt-3 text-[12px] text-muted-foreground">Bands: O₂ {DEFAULT_BAND.o2Min}–{DEFAULT_BAND.o2Max} %, step ≤ {DEFAULT_BAND.maxO2Step} pt, feed step ≤ {DEFAULT_BAND.maxFeedStepPct} %, pressure {DEFAULT_BAND.pMin}–{DEFAULT_BAND.pMax} bar. Tested with 10,000 random trials: nothing outside a band is accepted.</p></div>
-    </div></Section></>);
+    </div>
+    <AdvisorExtras w={w} o2={o2} co={co} fur={fur} p={p} width={width} />
+    </Section></>);
 }
 
 export function PassportPage({ code }: { code: string }) {
@@ -147,4 +153,23 @@ export function VerifyPage() {
     <Section><div className="flex flex-wrap items-center gap-3"><input aria-label="Lot code" value={code} onChange={(e) => setCode(e.target.value.trim())} className="h-11 w-72 rounded-md border border-hairline-strong bg-surface px-3 font-mono text-[14px]" />
       {[DEMO_LOT, "LOT-SIM-0010", "LOT-SIM-0020"].map((c) => <button key={c} type="button" onClick={() => setCode(c)} className="h-8 rounded-sm border border-hairline-strong px-2 font-mono text-[12px] hover:bg-surface-2">{c}</button>)}</div>
       <div className="mt-6"><PassportCard code={code} /></div></Section></>);
+}
+
+function AdvisorExtras({ w, o2, co, fur, p, width }: { w: number; o2: number; co: number; fur: number; p: number; width: number }) {
+  const [w2, setW2] = useState(18), [target, setTarget] = useState(26), [ash, setAsh] = useState(20), [foul, setFoul] = useState(0.2);
+  const plan = planO2(w, { o2, co, furnace: fur, pressure: p, lateValid: true, widthPts: width }), bl = blendForMoisture(w, w2, target), risk = slagRisk({ ashDryPct: ash, furnaceC: fur, fouling: foul });
+  return (<div className="mt-4 grid gap-4 md:grid-cols-3">
+    <div className={card}><div className="flex items-center gap-2 text-[13px] text-muted-foreground">Model-based O₂ planner <DataTag kind="sim" /></div>
+      {plan ? <><div className="mt-2 font-mono text-[22px]">O₂ target {plan.o2.toFixed(1)} %</div><div className="font-mono text-[12.5px] text-muted-foreground">predicted efficiency {plan.eff.toFixed(1)} % at {w} % moisture</div></> : <div className="mt-2 text-[14px] text-risk">No safe target: the shield blocks every option in this state.</div>}
+      <p className="mt-2 text-[12px] text-muted-foreground">Picks the lowest-loss O₂ the shield allows using the heat-loss model. It is a planner on a physics model, not reinforcement learning.</p></div>
+    <div className={card}><div className="flex items-center gap-2 text-[13px] text-muted-foreground">Slag risk (documented prior, not trained) <DataTag kind="hypothesis" /></div>
+      <div className="mt-2 font-mono text-[22px]">{(risk * 100).toFixed(1)} %</div>
+      <label className="mt-1 block text-[12px] text-muted-foreground">Ash in dry fuel {ash} %<input type="range" min={1} max={30} value={ash} onChange={(e) => setAsh(+e.target.value)} className="w-full accent-[#B45309]" /></label>
+      <label className="block text-[12px] text-muted-foreground">Fouling index {foul.toFixed(1)}<input type="range" min={0} max={1} step={0.1} value={foul} onChange={(e) => setFoul(+e.target.value)} className="w-full accent-[#B45309]" /></label>
+      <p className="mt-1 text-[12px] text-muted-foreground">Rises with ash, furnace temperature ({fur} °C) and fouling. Coefficients are a stated prior; no plant data trained them.</p></div>
+    <div className={card}><div className="flex items-center gap-2 text-[13px] text-muted-foreground">Blend advisor <DataTag kind="sim" /></div>
+      <div className="mt-1 grid grid-cols-2 gap-2 text-[12px] text-muted-foreground"><label>Dry lot moisture %<input type="number" value={w2} onChange={(e) => setW2(+e.target.value)} className="mt-1 h-8 w-full rounded-md border border-hairline-strong bg-surface px-2 font-mono text-ink" /></label><label>Target moisture %<input type="number" value={target} onChange={(e) => setTarget(+e.target.value)} className="mt-1 h-8 w-full rounded-md border border-hairline-strong bg-surface px-2 font-mono text-ink" /></label></div>
+      <div className="mt-2 font-mono text-[18px]">{bl.reachable ? `${(bl.share2 * 100).toFixed(0)} % dry lot` : "target not reachable"}</div>
+      <div className="font-mono text-[12.5px] text-muted-foreground">mix {bl.w.toFixed(1)} % moisture · {bl.lhv.toFixed(1)} MJ/kg · wet lot at {w} %</div></div>
+  </div>);
 }

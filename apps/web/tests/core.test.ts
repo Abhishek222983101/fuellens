@@ -97,3 +97,35 @@ describe("signed ingest (SC-02..SC-05)", () => {
     expect(await verifyObs("x".repeat(300000), st)).toMatchObject({ reason: "too_large", status: 413 });
     expect(st.get("S1")!.lastSeq).toBe(0); });
 });
+
+import vec from "./vectors/fusion.json";
+import { slagRisk, planO2, blendForMoisture } from "../src/lib/core/advisor";
+describe("Python reference parity (fusion)", () => {
+  const steps = runOnline(lots, late);
+  for (const v of vec as { n: number; cal: { a: number; b: number; frozen: boolean }; fused_mean: number[]; boiler_mean: number[] }[])
+    it(`step n=${v.n}: calibration and every fused/boiler-only mean match Python to 1e-6`, () => {
+      const s = steps.find((x) => x.n === v.n)!; expect(s.cal.frozen).toBe(v.cal.frozen); expect(Math.abs(s.cal.a - v.cal.a)).toBeLessThan(1e-6); expect(Math.abs(s.cal.b - v.cal.b)).toBeLessThan(1e-6);
+      s.fused.forEach((e, i) => expect(Math.abs(e.mean - v.fused_mean[i])).toBeLessThan(1e-6)); s.boilerOnly.forEach((e, i) => expect(Math.abs(e.mean - v.boiler_mean[i])).toBeLessThan(1e-6)); });
+});
+describe("advisor: slag prior, planner, blend", () => {
+  it("slag risk rises with ash, furnace temperature and fouling", () => {
+    const b = slagRisk({ ashDryPct: 10, furnaceC: 850, fouling: 0.2 }); expect(slagRisk({ ashDryPct: 20, furnaceC: 850, fouling: 0.2 })).toBeGreaterThan(b); expect(slagRisk({ ashDryPct: 10, furnaceC: 930, fouling: 0.2 })).toBeGreaterThan(b); expect(slagRisk({ ashDryPct: 10, furnaceC: 850, fouling: 0.7 })).toBeGreaterThan(b); });
+  it("planner picks the lowest O2 the shield allows (more air costs efficiency) and never an unsafe one", () => {
+    const st = { o2: 6.5, co: 100, furnace: 860, pressure: 9.5, lateValid: true, widthPts: 5 }; const p = planO2(30, st)!;
+    expect(p.o2).toBeGreaterThanOrEqual(DEFAULT_BAND.o2Min); expect(Math.abs(p.o2 - st.o2)).toBeLessThanOrEqual(DEFAULT_BAND.maxO2Step + 1e-9); expect(p.o2).toBeLessThanOrEqual(5.6);
+    expect(planO2(30, { ...st, pressure: 3 })).toBeNull(); });
+  it("blend: mixing a wet and a dry lot hits the target moisture and the energy follows", () => {
+    const b = blendForMoisture(42, 18, 30); expect(b.reachable).toBe(true); expect(b.share2).toBeCloseTo(0.5, 2); expect(b.lhv).toBeGreaterThan(lhvAr(FUELS["rice-husk-like"], 0.42));
+    expect(blendForMoisture(42, 38, 20).reachable).toBe(false); });
+});
+
+import { qualityGate } from "../src/lib/core/gate";
+describe("image quality gate (SC-06)", () => {
+  const mk = (w: number, h: number, f: (x: number, y: number) => [number, number, number]) => { const a = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const [r, g, b] = f(x, y), i = (y * w + x) * 4; a[i] = r; a[i + 1] = g; a[i + 2] = b; a[i + 3] = 255; } return a; };
+  let s = 7; const rnd = () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  it("accepts a textured mid-brightness frame", () => { const a = mk(96, 96, () => { const v = 90 + rnd() * 90; return [v, v * 0.9, v * 0.7]; }); expect(qualityGate(a, 96, 96).ok).toBe(true); });
+  it("rejects a flat grey frame as blurred/featureless", () => { const r = qualityGate(mk(96, 96, () => [120, 120, 120]), 96, 96); expect(r.ok).toBe(false); expect(r.reasons.join()).toMatch(/blurred|featureless/); });
+  it("rejects a dark frame and a clipped frame, naming the reason", () => {
+    expect(qualityGate(mk(96, 96, () => { const v = rnd() * 20; return [v, v, v]; }), 96, 96).reasons.join()).toMatch(/dark/);
+    expect(qualityGate(mk(96, 96, () => [255, 255, 255]), 96, 96).reasons.join()).toMatch(/over-exposed|bright/); });
+});

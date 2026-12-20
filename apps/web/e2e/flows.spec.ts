@@ -92,3 +92,29 @@ test("ingest endpoint refuses an unsigned reading", async ({ request }) => {
   expect([401, 503]).toContain(r.status());
 });
 test("model page shows conformal coverage", async ({ page }) => { await page.goto("/model"); await expect(page.getByText(/at a 90 % target/)).toBeVisible(); await expect(page.getByText(/Vision baseline on real images/)).toBeVisible(); });
+
+async function feed(page: import("@playwright/test").Page, kind: "noise" | "flat") {
+  await page.evaluate(async (k) => {
+    const c = document.createElement("canvas"); c.width = 320; c.height = 240; const x = c.getContext("2d")!; const d = x.createImageData(320, 240);
+    for (let i = 0; i < d.data.length; i += 4) { const v = k === "flat" ? 120 : 90 + Math.random() * 90; d.data[i] = v; d.data[i + 1] = v * 0.9; d.data[i + 2] = v * 0.7; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0); const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), "image/png")); const dt = new DataTransfer(); dt.items.add(new File([blob], "t.png", { type: "image/png" }));
+    const inp = document.getElementById("img") as HTMLInputElement; inp.files = dt.files; inp.dispatchEvent(new Event("change", { bubbles: true }));
+  }, kind);
+}
+test("try: a textured photo passes the gate and the in-browser ONNX model returns an interval", async ({ page }) => {
+  await page.goto("/try"); await feed(page, "noise");
+  await expect(page.getByText("passed")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/\[\d+–\d+\]/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("Estimate", { exact: true })).toBeVisible();
+});
+test("try: a flat grey photo is rejected with a reason and no number", async ({ page }) => {
+  await page.goto("/try"); await feed(page, "flat");
+  await expect(page.getByText("rejected")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("ul[role=alert]")).toContainText(/blurred|featureless/);
+});
+test("live: the event stream delivers simulated ticks", async ({ page }) => {
+  await page.goto("/live"); await expect(page.getByText(/stream: LOT-SIM-/)).toBeVisible({ timeout: 15_000 });
+});
+test("advisor: planner, slag prior and blend advisor respond", async ({ page }) => {
+  await page.goto("/advisor"); await expect(page.getByText(/O₂ target \d\.\d %/).first()).toBeVisible(); await expect(page.getByText(/% dry lot/)).toBeVisible(); await expect(page.getByText("documented prior, not trained")).toBeVisible();
+});
