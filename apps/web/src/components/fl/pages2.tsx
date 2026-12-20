@@ -6,6 +6,8 @@ import { LOTS, STEPS } from "./data";
 import { fuelSpend } from "@/lib/core/fuelmodel";
 import { onlineAci } from "@/lib/core/conformal";
 import { qualityGate } from "@/lib/core/gate";
+import { Gauge } from "@/components/ui/x21/gauge";
+import { Milestones } from "@/components/ui/x21/milestones";
 import V from "@/content/data/vision.json";
 import R from "@/content/data/response.json";
 import AB from "@/content/data/ablation.json";
@@ -89,7 +91,15 @@ export function ModelPage() {
 export function RoadmapPage() {
   const cols: [string, string, string[]][] = [["Built", "good", ["App shell, five demo roles, Vercel + Neon", "Fuel physics + what-if, parity-tested", "Fuel Twin v1 (ODE), learned boiler-response models", "Delay-aware fusion, self-calibration, guard, ablations", "Signed ingest into Neon, append-only passports, verifier", "Safety shield, planner, blend advisor", "Vision baseline + in-browser /try with quality gate", "Python fusion reference with parity vectors", "ROI, supplier and evidence-pack pages"]], ["Simulated", "sim", ["Boiler signals and the demo scenario", "Camera readings and drift in the demo", "Boiler-response models are trained on simulated episodes only", "Supplier and plant data"]], ["Rig (not built)", "warn", ["Fuel Station: camera box, scale, probe", "Hot-water boiler emulator (safety logic is written and tested natively)", "Oven-labelled Indian-fuel dataset", "Firmware flashed and the safety sheet run on hardware"]], ["Future", "muted-foreground", ["Vision model on Indian residues and a better baseline", "Real boiler data for the response models", "Shadow-mode plant pilot", "Learned slag forecaster, supervised advice", "EDGE Live module, evidence accepted by a verifier"]]];
   return (<><PageHeader eyebrow="Roadmap" title="Built. Simulated. On the rig. Future.">Nothing here is faked. The four columns are the honest state of the project today.</PageHeader>
-    <Section><div className="grid gap-4 md:grid-cols-4">{cols.map(([t, c, items]) => <div key={t} className={card}><div className={`font-display text-[22px] text-${c}`}>{t}</div><ul className="mt-3 space-y-2 text-[14px] text-muted-foreground">{items.map((x) => <li key={x}>· {x}</li>)}</ul></div>)}</div></Section></>);
+    <Section><div className="grid gap-4 md:grid-cols-4">{cols.map(([t, c, items]) => <div key={t} className={card}><div className={`font-display text-[22px] text-${c}`}>{t}</div><ul className="mt-3 space-y-2 text-[14px] text-muted-foreground">{items.map((x) => <li key={x}>· {x}</li>)}</ul></div>)}</div></Section>
+    <Section><h2 className="mb-6 font-display text-[26px]">The path from here</h2>
+      <Milestones items={[
+        { tag: "Done", state: "done", title: "Software prototype", desc: "Fusion, calibration, passports, signed ingest, advisor, in-browser model. Tested; simulated boiler." },
+        { tag: "Next", state: "next", title: "Indian-fuel dataset", desc: "Photograph and oven-dry rice husk, bagasse, groundnut shell and wood chips from real supplier lots. The data this project lacks most." },
+        { tag: "Then", state: "later", title: "Fuel Station + boiler emulator", desc: "Camera box, scale and probe on a hot-water boiler emulator; the safety logic is already written and tested." },
+        { tag: "Then", state: "later", title: "Shadow-mode plant pilot", desc: "Read-only on a real biomass boiler: compare FuelLens against lab samples before any advice is shown." },
+        { tag: "Later", state: "later", title: "Supervised advice and evidence", desc: "Operator-approved advice, and passports a verifier can accept as evidence." },
+      ]} /></Section></>);
 }
 
 export function HowPage({ slug }: { slug: string }) {
@@ -153,7 +163,7 @@ export function TryPage() {
         <img src={r.img} alt="Your photo, resized" className="mb-3 h-32 w-32 rounded-md border border-hairline object-cover" />
         <div className="flex items-center gap-2 text-[13px] text-muted-foreground">Quality gate: <b className={r.gate.ok ? "text-good" : "text-risk"}>{r.gate.ok ? "passed" : "rejected"}</b></div>
         {!r.gate.ok && <ul role="alert" className="mt-1 list-disc pl-5 text-[14px] text-risk">{r.gate.reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
-        {r.pred != null && <><div className="mt-3 font-mono text-[30px]">{r.pred.toFixed(0)} % <span className="text-[14px] text-muted-foreground">[{Math.max(0, r.pred - q).toFixed(0)}–{Math.min(100, r.pred + q).toFixed(0)}]</span></div><div className="mt-1 flex gap-2"><DataTag kind="estimate" /></div>
+        {r.pred != null && <><Gauge value={r.pred} label="Moisture, wet basis" threshold={40} className="mx-auto mt-3 w-[250px]" /><div className="mt-3 font-mono text-[30px]">{r.pred.toFixed(0)} % <span className="text-[14px] text-muted-foreground">[{Math.max(0, r.pred - q).toFixed(0)}–{Math.min(100, r.pred + q).toFixed(0)}]</span></div><div className="mt-1 flex gap-2"><DataTag kind="estimate" /></div>
           <p className="mt-3 text-[13px] text-muted-foreground">Moisture, wet basis, with a 90 % interval of ±{q.toFixed(0)} pts. On held-out wood-chip images the model error was {V.in_domain_test.mae.toFixed(1)} pts, and {V.cross_source_test.mae.toFixed(1)} pts on an unseen source; the interval covered {(V.coverage_in_domain * 100).toFixed(0)} % in-domain and only {(V.coverage_cross_source * 100).toFixed(0)} % on the unseen source. Inference {r.ms!.toFixed(0)} ms in your browser.</p></>}
       </> : <p className="text-[14px] text-muted-foreground">Your result appears here.</p>}</div>
     </div></Section></>);

@@ -70,7 +70,7 @@ test("accessibility: no serious axe violations on landing, live and advisor", as
   for (const r of ["/", "/live", "/advisor"]) {
     await page.goto(r);
     const v = (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations.filter((x) => ["serious", "critical"].includes(x.impact ?? ""));
-    expect(v.map((x) => `${r}: ${x.id}`)).toEqual([]);
+    expect(v.map((x) => `${r}: ${x.id} ${x.nodes.map((n) => n.target.join(" ") + " " + (n.any[0]?.message ?? "")).join(" | ").slice(0, 400)}`)).toEqual([]);
   }
 });
 

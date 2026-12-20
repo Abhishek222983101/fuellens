@@ -7,6 +7,8 @@ import { LOTS, STEPS, SERIES, DEMO_LOT, lotIndex, passportFor } from "./data";
 import { FUELS, efficiency, lhvAr, fuelSpend } from "@/lib/core/fuelmodel";
 import { check, DEFAULT_BAND } from "@/lib/core/shield";
 import { planO2, slagRisk, blendForMoisture } from "@/lib/core/advisor";
+import { Gauge } from "@/components/ui/x21/gauge";
+import { DataStream } from "@/components/ui/x21/data-stream";
 import { verifyChain, type PEvent } from "@/lib/core/passport";
 
 const card = "rounded-xl border border-hairline bg-surface p-5";
@@ -19,7 +21,8 @@ const Stat = ({ k, v, tag }: { k: string; v: string; tag?: React.ReactNode }) =>
 export function LivePage() {
   const [i, setI] = useState(14);
   const [tick, setTick] = useState<{ lot: string; fused: number; lo: number; hi: number } | null>(null);
-  useEffect(() => { const es = new EventSource("/api/stream"); es.onmessage = (m) => setTick(JSON.parse(m.data)); return () => es.close(); }, []);
+  const [feed, setFeed] = useState<{ timestamp: string; text: string; type: "info" | "warning" | "success" }[]>([]);
+  useEffect(() => { const es = new EventSource("/api/stream"); es.onmessage = (m) => { const d = JSON.parse(m.data); setTick(d); setFeed((f) => [...f.slice(-39), { timestamp: new Date().toLocaleTimeString("en-GB"), text: `${d.lot}  camera ${d.camera.toFixed(1)}%  fused ${d.fused.toFixed(1)}% [${d.lo.toFixed(0)}–${d.hi.toFixed(0)}]  α ${d.alpha.toFixed(1)} β ${d.beta.toFixed(2)}${d.frozen ? "  calibration frozen" : ""}`, type: d.frozen ? "warning" : "info" }]); }; return () => es.close(); }, []);
   const f = fin.fused[i], c = fin.camera[i];
   return (<>
     <PageHeader eyebrow="Live · simulated station and boiler" title="A lot on the belt, and the boiler's answer.">Slate is what the camera thinks. Teal is the boiler-confirmed estimate. Press Replay and watch the band tighten when the boiler speaks, and the camera drift get corrected.</PageHeader>
@@ -32,6 +35,7 @@ export function LivePage() {
       </div>
       <div className="mt-4 flex items-center gap-2 font-mono text-[12.5px] text-muted-foreground" role="status" aria-live="off"><DataTag kind="sim" />{tick ? <span>stream: {tick.lot} fused {tick.fused.toFixed(1)} % [{tick.lo.toFixed(0)}–{tick.hi.toFixed(0)}]</span> : <span>connecting to /api/stream…</span>}</div>
       <div className="mt-6"><ConfirmTimeline focus={i} /></div>
+      <div className="mt-6"><DataStream title="Simulated reading stream (server-sent events)" entries={feed} maxVisible={7} streaming /></div>
       <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.2fr]">
         <div className={card}>
           <label className="text-[13px] text-muted-foreground" htmlFor="lotpick">Pick a lot</label>
@@ -58,7 +62,7 @@ export function LotPage({ code }: { code: string }) {
       <div className="grid gap-4 md:grid-cols-3">
         <div className={card}><div className="text-[13px] text-muted-foreground">Early: camera</div><div className="font-mono text-[28px]">{c.mean.toFixed(1)} %</div><div className={mono}>90% interval {c.lo.toFixed(0)}–{c.hi.toFixed(0)} · raw reading {L.cam.toFixed(1)}</div><DataTag kind="estimate" /></div>
         <div className={card}><div className="text-[13px] text-muted-foreground">Late: boiler response (learned, simulated data)</div><div className="font-mono text-[28px]">{b.mean.toFixed(1)} %</div><div className={mono}>±{b.sd.toFixed(1)} · confirmed about 22 min after loading</div><DataTag kind="sim" /></div>
-        <div className={`${card} border-confirmed/40`}><div className="text-[13px] text-muted-foreground">Fused</div><div className="font-mono text-[28px] text-confirmed">{f.mean.toFixed(1)} %</div><div className={mono}>90% interval {f.lo.toFixed(0)}–{f.hi.toFixed(0)} · energy {lhvAr(FUELS["rice-husk-like"], f.mean / 100).toFixed(1)} MJ/kg</div><DataTag kind="confirmed" /></div>
+        <div className={`${card} border-confirmed/40`}><div className="text-[13px] text-muted-foreground">Fused</div><Gauge value={f.mean} label="Fused moisture, wet basis" threshold={40} className="mx-auto my-2 w-[230px]" /><div className="font-mono text-[28px] text-confirmed">{f.mean.toFixed(1)} %</div><div className={mono}>90% interval {f.lo.toFixed(0)}–{f.hi.toFixed(0)} · energy {lhvAr(FUELS["rice-husk-like"], f.mean / 100).toFixed(1)} MJ/kg</div><DataTag kind="confirmed" /></div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3 text-[14px]"><span className="text-muted-foreground">Simulated truth {L.w_true.toFixed(1)} %{L.oven != null ? ` · oven sample ${L.oven}` : ""}</span><DataTag kind="sim" /></div>
       <div className="mt-6"><ConfirmTimeline focus={i} compact /></div>
