@@ -1,20 +1,72 @@
-# FuelLens
-**Know the fuel before it burns.** Camera-first, boiler-confirmed fuel intelligence for biomass boilers, with a tamper-evident Fuel Passport per lot. Built for Thermax Innomax 2.0 (theme 5, AI & ML for Productivity & Sustainability).
+<h1 align="center">FuelLens</h1>
+<p align="center"><b>Know the fuel before it burns.</b><br>Camera-first, boiler-confirmed fuel intelligence for biomass boilers, with a tamper-evident passport for every lot.</p>
+<p align="center"><a href="https://fuellens.vercel.app"><b>Live demo</b></a> · <a href="docs/00-START-HERE.md">Docs</a> · <a href="docs/04-DELIVERY/CURRENT-STATE.md">What is real</a> · <a href="docs/01-BUSINESS/BUSINESS-CASE.md">Business case</a><br><sub>Built for Thermax Innomax 2.0, theme 5: AI &amp; ML for Productivity &amp; Sustainability</sub></p>
 
-**Status (20 Dec 2026): documentation complete; code not started.** Repo, Vercel and Neon are not created yet (owner's call, see `docs/PROTOTYPE/DEPLOY-AND-GITHUB.md`).
+<p align="center"><img src="docs/assets/demo.gif" alt="FuelLens demo: the lens hero, a live replay where the boiler confirms and the camera is corrected, the boiler what-if, the safety shield refusing an unsafe setpoint, and the passport verify and tamper" width="860"></p>
 
-## Start here
-| You are | Read |
+## The problem
+India runs **45,226 process boilers** and **48 % of the steam capacity burns biomass** (iFOREST 2025). The fuel arrives anywhere from 10 % to 50 % moisture, and nobody knows what is on the belt until a lab report arrives hours later. Going from 20 % to 40 % moisture costs about **31 % of the energy per kg** and **7.6 points of boiler efficiency** (our calculation, [`ml/reference`](ml/reference/indirect_efficiency.py)). Nothing verifies what suppliers deliver.
+
+## The idea
+1. **Look.** A camera and scale at the feed point estimate moisture the moment a lot is loaded, with an interval.
+2. **Listen.** The boiler's own signals confirm it about 20 minutes later (published science; sold by others).
+3. **Fuse.** A delay-aware Bayesian filter combines both. The boiler then **recalibrates the camera**, so it stays honest without lab trips.
+4. **Advise safely.** Advisory only; a shield outside every model refuses unsafe suggestions and names the rule.
+5. **Prove.** Every lot gets a hash-chained passport you can verify in your browser.
+
+**What is new, honestly:** boiler-response fuel sensing is prior art. Our contribution is the early + late fusion, the self-calibration with a bias guard, and the evidence ledger. See the [novelty ledger](docs/01-BUSINESS/RESEARCH.md).
+
+## Check it in 60 seconds (no login)
+| Open | See |
 |---|---|
-| New teammate | `docs/00-START-HERE.md` → `docs/01-BUSINESS/PROJECT-OVERVIEW.md` |
-| Deck team | `docs/01-BUSINESS/PITCH-PPT-CONTENT.md` (slide-by-slide) |
-| Builder | `docs/PROTOTYPE/README.md` → `PROTOTYPE-BUILD-PLAN.md` (phases P0–P12), paste `docs/04-DELIVERY/BUILD-PROMPT.md` |
-| ML | `docs/03-SYSTEM/ML-ARCHITECTURE.md`, `SIMULATOR-SPEC.md`, `docs/04-DELIVERY/EVAL-PLAN.md` |
-| Hardware | `docs/03-SYSTEM/HARDWARE.md` |
-| Business | `docs/01-BUSINESS/BUSINESS-CASE.md`, `RESEARCH.md` |
+| [`/`](https://fuellens.vercel.app) | The Lens hero (move it, or use the three buttons) |
+| [`/live`](https://fuellens.vercel.app/live) | Press **Replay**: the band narrows when the boiler confirms; the camera drift gets corrected |
+| [`/boiler`](https://fuellens.vercel.app/boiler) | Drag moisture: efficiency, energy per kg, loss breakdown, ₹ |
+| [`/advisor`](https://fuellens.vercel.app/advisor) | **Ask for an unsafe setpoint**: the shield refuses and names the rule |
+| [`/passport/LOT-DEMO-0042`](https://fuellens.vercel.app/passport/LOT-DEMO-0042) | **Verify**, then **Break the chain** |
+| [`/proofs`](https://fuellens.vercel.app/proofs) | Every claim with honest status |
 
-## Layout
-`docs/` notebook (product docs + `PROTOTYPE/`) · `ml/reference/` reference calculation (runs today: `python3 -I ml/reference/indirect_efficiency.py`) · `21st-wishlist.txt` UI component shortlist · `tools/`, `.claude/` kit skills (git-ignored in the real repo).
+<p align="center"><img src="docs/assets/shots/live.png" width="49%"> <img src="docs/assets/shots/boiler.png" width="49%"><br><img src="docs/assets/shots/advisor.png" width="49%"> <img src="docs/assets/shots/passport-broken.png" width="49%"></p>
 
-## Honesty
-Estimates are ranges; simulated and demo data are labelled; oven-dry moisture is the truth; advisory only. Known prior art and what is ours: `docs/01-BUSINESS/RESEARCH.md §6`.
+## What is real, what is simulated, what is not done
+| | |
+|---|---|
+| **Real code, tested** | fuel physics (parity with the Python reference), delay-aware fusion, self-calibration + guard, passport chain + independent verifier, safety shield (10,000 random trials), ROI maths |
+| **Simulated (tagged in the UI)** | camera readings (with an injected +6 pt drift), the boiler response, boiler signals, plant context |
+| **Not done** | vision model, learned boiler-response model, conformal intervals, database-backed signed ingest, supplier/CCTS pages, evaluation report, the physical rig |
+Full table with evidence: [`docs/04-DELIVERY/CURRENT-STATE.md`](docs/04-DELIVERY/CURRENT-STATE.md). We built a vertical slice and say so.
+
+## Results so far (simulated scenario, 24 lots)
+| Estimator | Mean error (moisture points) |
+|---|---|
+| Camera, raw (with injected drift) | 5.9 |
+| Camera, self-corrected | 2.9 |
+| Boiler-only (stand-in) | 0.6 |
+| Fused | 0.7 |
+The honest reading: in this simulation the boiler channel is precise, so the camera's value is answering ~22 minutes earlier and staying calibrated, not beating the boiler at the end. Real numbers need real data. Details: [`/model`](https://fuellens.vercel.app/model).
+
+## Architecture
+```mermaid
+flowchart LR
+  ST["Fuel Station<br/>camera · scale"] -->|early estimate| FU["Fusion<br/>delay-aware Gaussian<br/>self-calibration · guard"]
+  BL["Boiler link<br/>read-only"] -->|late estimate| FU
+  FU --> AD["Advisor (advisory only)<br/>safety shield outside the model"]
+  FU --> PA["Fuel Passport<br/>SHA-256 hash chain"]
+  OV["Oven samples<br/>ground truth"] -.anchors.-> FU
+```
+Stack: Next.js (App Router) on Vercel, TypeScript core libraries, Python Fuel Twin, Playwright + Vitest. Honest limits and the full design: [`docs/03-SYSTEM`](docs/03-SYSTEM/).
+
+## Run it
+```bash
+pnpm install && pnpm dev          # http://localhost:3000
+pnpm test                         # 14 unit tests
+pnpm --filter @fl/web build && pnpm --filter @fl/web e2e   # 9 Playwright tests
+python3 -I ml/fuelsim/twin.py     # regenerate the simulated scenario
+python3 -I ml/reference/indirect_efficiency.py   # the efficiency reference table
+```
+
+## Repo map
+`apps/web` app · `apps/web/src/lib/core` fuel model, fusion, passport, shield · `ml/` twin and reference calc · `tools/verify.mjs` independent verifier · `docs/` the full notebook (research, business case, architecture, plans) · `docs/PROTOTYPE` build plan and UI map.
+
+## Licences and credits
+Code: MIT. Fonts: SIL OFL (Allo, Instrument Serif, IBM Plex Mono). UI shell adapted from the author's own Bunker and CompostIQ projects. 21st.dev community components were evaluated and fetched; see [`docs/03-SYSTEM/COMPONENTS-21ST.md`](docs/03-SYSTEM/COMPONENTS-21ST.md) (the shipped UI uses lighter equivalents). Facts and sources: [`docs/01-BUSINESS/RESEARCH.md`](docs/01-BUSINESS/RESEARCH.md).

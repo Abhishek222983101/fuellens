@@ -1,17 +1,35 @@
 ---
 doc: current-state
-status: living (update every phase)
+status: living
 last_updated: 2026-12-20
 ---
-# Current state: what is real, simulated, mocked, missing
-| Area | State | Evidence |
+# Current state (20 Dec 2026): what is real, simulated, and not done
+Token budget ran out mid-build, so the prototype is a **working vertical slice**, not all of P0–P12. This table is the truth; nothing below is marked done unless a test or the deployed site shows it.
+
+| Phase | State | Evidence |
 |---|---|---|
-| Contest research | **done** | `~/innomax-2026/docs`, `RESEARCH.md` |
-| Business case, deck guide, plans | **written** | docs |
-| Reference efficiency calculation | **real code, run** | `ml/reference/indirect_efficiency.py` (output in RESEARCH F-09/F-10) |
-| 21st components | 24 fetched into the local library (20 Dec); none integrated | `COMPONENTS-21ST.md` |
-| App, database, ML models, simulator, rig | **not started** | no code yet |
-| Live link | none | |
-| Repo / Vercel / Neon | not created (waiting for owner) | `PROTOTYPE/DEPLOY-AND-GITHUB.md` |
-| Data | none downloaded; own dataset not started | Q-09, Q-18 |
-Nothing simulated is labelled real anywhere. Update this table at every phase end with test counts, screenshot paths and measured numbers.
+| P0 Repo, shell, deploy | **Done** | GitHub repo, Vercel project (root `apps/web`, Mumbai), env vars set, lint/typecheck/build green |
+| P1 Data + seed | **Partial.** Neon project created and credentials stored, **but the app does not use a database**: data is a seeded simulated scenario in JSON | `ml/fuelsim/twin.py` → `apps/web/src/content/data/*.json` |
+| P2 Fuel Twin | **Partial.** Fuel physics + efficiency match the reference table (TS ↔ Python, ±0.05 pt); lot generator, delay kernel and boiler series exist. **Not built:** full ODE dynamics, domain randomisation at scale, dataset CLI | `tests/core.test.ts` (SIM-T1) |
+| P3 Ingest, chain, verify | **Partial.** Canonical JSON + SHA-256 chain, browser verify, independent `tools/verify.mjs`, tamper located at the exact event. **Not built:** HMAC-signed server ingest routes, station provisioning | tests, `/passport/*` |
+| P4 Vision | **Not done.** No model trained, no data downloaded, no oven-labelled dataset | `/try` says so |
+| P5 Response model | **Not done.** The boiler observation in the demo is a **stand-in** (kernel-weighted truth + noise), clearly labelled | `/model` table |
+| P6 Fusion + calibration | **Done on simulated data.** Exact Gaussian deconvolution, boiler-only self-calibration on fully confirmed lots, oven-anchored guard, recency-weighted. Conformal (CQR/ACI) **not built**: intervals are Gaussian model intervals | 14 tests incl. drift recovery (camera error 5.9 → 2.9 pts), guard freeze |
+| P7 Live, boiler, advisor | **Mostly done.** Live replay timeline, lot page, boiler what-if (loss bar; no sankey library), advisor with shield (10,000-trial test). Advice is a simple rule baseline, **not** a learned planner or slag forecaster. No SSE stream | 9 Playwright tests |
+| P8 Passport, supplier, CCTS | **Partial.** Passport + verify done. Supplier scorecard and CCTS pack are labelled placeholders | |
+| P9 Business, proofs, model | **Done.** ROI calculator (test-checked), pricing hypotheses, competitor table, proofs with honest statuses, model card, roadmap, how-it-works | |
+| P10 Landing + polish | **Mostly done.** Lens hero, tour, FAQ, axe check (no serious violations), mobile overflow test. The 21st components were fetched but **not integrated** (we wrote lighter equivalents) | screenshots, GIF |
+| P11 Rig | **Not built.** No hardware exists. Designs, BOM and safety sheet are in `docs/03-SYSTEM/HARDWARE.md` | |
+| P12 Evaluation + release | **Not done.** No `ml/report.md`; the only numbers are from the simulated scenario | |
+
+## Real vs simulated
+- **Real code, tested:** fuel physics, fusion, self-calibration, guard, passport chain, verifier, shield, ROI maths.
+- **Simulated data (tagged in the UI):** camera readings, the boiler response, boiler signals, supplier and plant context.
+- **Not trained or collected:** any vision model, any learned response model, any real fuel images or oven results.
+
+## Findings worth knowing
+1. In the simulation the boiler channel is precise, so once it has spoken **boiler-only (0.62 pt) is slightly better than fused (0.74 pt)**. The camera's value is answering ~22 min earlier and staying calibrated, not beating the boiler at the end. The plan's "fused beats best single branch" criterion was an oracle test no estimator can pass; replaced by aggregate error vs each branch.
+2. Self-calibration first made things worse (treated a step drift as a constant offset; guard fired on a partly seen lot). Fixed with recency weighting and by restricting calibration and the guard to fully confirmed lots.
+
+## Next (in order)
+Wire Neon + signed ingest (P1/P3) · supplier + CCTS pages (P8) · train a vision baseline on WoodChip-MC (P4) · conformal intervals · learned response model (P5) · evaluation report (P12) · rig (P11, needs hardware and an oven).
