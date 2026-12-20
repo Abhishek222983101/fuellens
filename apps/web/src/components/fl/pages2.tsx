@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PageHeader, Section, DataTag } from "@/components/kit";
 import { LOTS, STEPS } from "./data";
 import { fuelSpend } from "@/lib/core/fuelmodel";
+import { onlineAci } from "@/lib/core/conformal";
 import { PROOFS } from "@/content/proofs";
 
 const card = "rounded-xl border border-hairline bg-surface p-5";
@@ -58,12 +59,16 @@ export function ProofsPage() {
 }
 
 export function ModelPage() {
-  const rows = [["Fuel physics (heat-loss method)", "Built", "Parity test vs Python reference, ±0.05 pt; ROI arithmetic test"], ["Fuel Twin v0 (lots, kernel, boiler series)", "Built, simulated", "ml/fuelsim/twin.py, seeded, labelled SIMULATED"], ["Camera readings", "Simulated", "truth + noise + an injected +6 pt drift; no vision model trained yet"], ["Boiler-response estimate", "Simulated stand-in", "kernel-weighted truth + noise; the learned response model is not trained yet"], ["Delay-aware fusion + self-calibration + guard", "Built", "tests/core.test.ts: drift recovery, guard, fused vs single"], ["Conformal calibration (CQR + ACI)", "Not built", "intervals shown are Gaussian model intervals"], ["Vision model (MobileNetV2)", "Not built", "needs oven-labelled images; planned in docs"], ["Safety shield", "Built", "10,000 random trials, nothing outside a band accepted"], ["Passport chain + independent verifier", "Built", "tamper located at the exact event in both implementations"]];
+  const aci = onlineAci(fin.camera.map((c) => c.mean), LOTS.map((l) => l.w_true), 0.1, 0.03, 6);
+  const rows = [["Fuel physics (heat-loss method)", "Built", "Parity test vs Python reference, ±0.05 pt; ROI arithmetic test"], ["Fuel Twin v0 (lots, kernel, boiler series)", "Built, simulated", "ml/fuelsim/twin.py, seeded, labelled SIMULATED"], ["Camera readings", "Simulated", "truth + noise + an injected +6 pt drift; no vision model trained yet"], ["Boiler-response estimate", "Simulated stand-in", "kernel-weighted truth + noise; the learned response model is not trained yet"], ["Delay-aware fusion + self-calibration + guard", "Built", "tests/core.test.ts: drift recovery, guard, fused vs single"], ["Conformal intervals (split + ACI)", "Built (method)", "tests: 87–95 % coverage on exchangeable data; ACI under shift. Not yet run on real oven data; timeline intervals are still Gaussian"], ["Vision model (MobileNetV2)", "Not built", "needs oven-labelled images; planned in docs"], ["Safety shield", "Built", "10,000 random trials, nothing outside a band accepted"], ["Passport chain + independent verifier", "Built", "tamper located at the exact event in both implementations"]];
   return (<>
     <PageHeader eyebrow="Model card" title="What is trained, what is simulated, what is not done.">Everything below runs in your browser from a simulated scenario of 24 lots. No real plant data is involved.</PageHeader>
     <Section>
       <div className="grid gap-4 md:grid-cols-4">{[["Camera, raw", rawMae], ["Camera, self-corrected", mae(fin.camera)], ["Boiler-only", mae(fin.boilerOnly)], ["Fused", mae(fin.fused)]].map(([k, v]) => <div key={k as string} className={card}><div className="text-[13px] text-muted-foreground">{k as string}: mean error</div><div className="font-mono text-[26px]">{(v as number).toFixed(2)} pts</div><DataTag kind="sim" /></div>)}</div>
       <p className="mt-4 max-w-3xl text-[14px] text-muted-foreground">Reading the numbers honestly: the self-correction roughly halves the camera error after the injected drift. In this simulation the boiler channel is precise, so once the boiler has spoken it is slightly better than the fused value; the camera&apos;s value is that it answers about 22 minutes earlier, and stays calibrated without lab trips.</p>
+      <div className={`${card} mt-6`}><div className="flex items-center gap-2 text-[13px] text-muted-foreground">Conformal intervals with adaptive coverage (camera branch) <DataTag kind="sim" /></div>
+        <div className="mt-1 font-mono text-[22px]">coverage {(aci.coverage * 100).toFixed(0)} % at a 90 % target · mean width {aci.meanWidth.toFixed(1)} pts · {aci.intervals.length} lots scored</div>
+        <p className="mt-2 max-w-3xl text-[13.5px] text-muted-foreground">Online split conformal with ACI over the corrected camera estimate. It uses the simulated truth as a stand-in for oven samples, so it shows the method works, not that real coverage is achieved. Few lots means a coarse number; real coverage needs real oven-labelled lots.</p></div>
       <div className="mt-8 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-[14px]"><thead className="text-muted-foreground"><tr><th className="py-2">Component</th><th>State</th><th>Evidence</th></tr></thead><tbody>{rows.map(([a, b, c]) => <tr key={a} className="border-t border-hairline"><td className="py-2 pr-4">{a}</td><td className={`pr-4 font-mono text-[12.5px] ${b.startsWith("Not") ? "text-risk" : b.includes("imulated") ? "text-sim" : "text-good"}`}>{b}</td><td className="text-muted-foreground">{c}</td></tr>)}</tbody></table></div>
     </Section></>);
 }
@@ -86,8 +91,8 @@ export function HowPage({ slug }: { slug: string }) {
 }
 
 export function DocsPage() {
-  return (<><PageHeader eyebrow="Docs" title="The signed ingest contract (design).">Not implemented in this deployment: the app runs from a simulated scenario. The contract below is what the station and boiler link will send once the database-backed ingest (phase P3 server side) is built.</PageHeader>
-    <Section><pre className="overflow-x-auto rounded-xl border border-hairline bg-surface-2 p-5 font-mono text-[12.5px] leading-relaxed">{`POST /api/device/ingest        (design, not live)
+  return (<><PageHeader eyebrow="Docs" title="The signed ingest contract (design).">The verification logic and a demo endpoint are built and tested: forged, replayed, gapped, stale and oversized readings are rejected. The demo endpoint verifies but does not store anything; the database-backed version is not built.</PageHeader>
+    <Section><pre className="overflow-x-auto rounded-xl border border-hairline bg-surface-2 p-5 font-mono text-[12.5px] leading-relaxed">{`POST /api/device/ingest        (verifies; demo endpoint, nothing is stored)
 { "station": "S-RIG", "seq": 1042, "ts": "2027-03-01T10:15:00Z", "lot": "LOT-...",
   "weight_g": 1180000, "image_hashes": ["…"], "gate": {"sharp":true,"occupied":true},
   "early": {"kind":"estimate","median":31.2,"lo":27.0,"hi":35.5,"level":0.9},

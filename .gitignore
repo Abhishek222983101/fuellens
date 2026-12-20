@@ -33,3 +33,5 @@ test-results/
 playwright-report/
 share-for-ppt.zip
 share-for-ppt/
+
+ml/.venv/

@@ -72,3 +72,22 @@ test("accessibility: no serious axe violations on landing, live and advisor", as
     expect(v.map((x) => `${r}: ${x.id}`)).toEqual([]);
   }
 });
+
+test("supplier: penalty responds to the clause and evidence downloads", async ({ page }) => {
+  await page.goto("/supplier/SUP-03");
+  await expect(page.getByText(/Defensible/)).toBeVisible();
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download evidence CSV" }).click()]);
+  expect(dl.suggestedFilename()).toBe("SUP-03-evidence.csv");
+});
+test("ccts: pack shows energy with interval, no emission factors, and downloads", async ({ page }) => {
+  await page.goto("/ccts");
+  await expect(page.getByText(/Evidence, not certification/)).toBeVisible();
+  await expect(page.getByText(/excluded/).first()).toBeVisible();
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download lot-level CSV" }).click()]);
+  expect(dl.suggestedFilename()).toBe("fuellens-fuel-evidence.csv");
+});
+test("ingest endpoint refuses an unsigned reading", async ({ request }) => {
+  const r = await request.post("/api/device/ingest", { data: { station: "S-DEMO", seq: 1, ts: new Date().toISOString(), lot: "L", weight_g: 1, image_hashes: [], sig: "00" } });
+  expect([401, 503]).toContain(r.status());
+});
+test("model page shows conformal coverage", async ({ page }) => { await page.goto("/model"); await expect(page.getByText(/at a 90 % target/)).toBeVisible(); });

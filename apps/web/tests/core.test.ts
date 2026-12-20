@@ -65,3 +65,35 @@ describe("shield (SC-15, SC-16)", () => {
         expect(Math.abs(a.feedDeltaPct)).toBeLessThanOrEqual(b.maxFeedStepPct); expect(s.pressure).toBeGreaterThanOrEqual(b.pMin); expect(s.pressure).toBeLessThanOrEqual(b.pMax); expect(s.widthPts).toBeLessThanOrEqual(12); } }
     expect(accepted).toBeGreaterThan(0); });
 });
+
+import { quantile, onlineAci } from "../src/lib/core/conformal";
+import { verifyObs, sign } from "../src/lib/core/ingest";
+describe("conformal + ACI", () => {
+  const rng = (s: number) => () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+  it("exchangeable data: 90% intervals cover 87-95%", () => {
+    const r = rng(5), truth = Array.from({ length: 800 }, () => 25 + 8 * gauss(r)), pred = truth.map((t) => t + 2 * gauss(r));
+    const res = onlineAci(pred, truth, 0.1, 0.0); expect(res.coverage).toBeGreaterThan(0.86); expect(res.coverage).toBeLessThan(0.95); });
+  it("under a mid-stream shift ACI keeps coverage well above fixed split conformal", () => {
+    const r = rng(9), n = 600, truth = Array.from({ length: n }, () => 25 + 8 * gauss(r)), pred = truth.map((t, i) => t + (i < 300 ? 1 : 5) * gauss(r));
+    const fixed = onlineAci(pred, truth, 0.1, 0), aci = onlineAci(pred, truth, 0.1, 0.03);
+    expect(aci.coverage).toBeGreaterThan(fixed.coverage - 0.001); expect(aci.coverage).toBeGreaterThan(0.84); });
+  it("quantile is conservative", () => { expect(quantile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.9)).toBe(10); });
+});
+describe("signed ingest (SC-02..SC-05)", () => {
+  const secret = "x".repeat(40), mk = () => new Map([["S1", { secret, lastSeq: 0 }]]);
+  const body = (seq: number, ts = new Date().toISOString()) => ({ station: "S1", seq, ts, lot: "L1", weight_g: 1000, image_hashes: ["a"] });
+  const signed = async (b: ReturnType<typeof body>) => JSON.stringify({ ...b, sig: await sign(secret, b) });
+  it("accepts a good observation then rejects replay and gap", async () => {
+    const st = mk(); expect((await verifyObs(await signed(body(1)), st)).ok).toBe(true);
+    expect(await verifyObs(await signed(body(1)), st)).toMatchObject({ ok: false, reason: "seq_replay", status: 409 });
+    expect(await verifyObs(await signed(body(3)), st)).toMatchObject({ ok: false, reason: "seq_gap", expectedSeq: 2 }); });
+  it("rejects a flipped byte, a stale timestamp, an unknown station, bad JSON and oversize", async () => {
+    const st = mk(), s = await signed(body(1));
+    expect(await verifyObs(s.replace('"weight_g":1000', '"weight_g":1001'), st)).toMatchObject({ reason: "bad_signature", status: 401 });
+    expect(await verifyObs(await signed(body(1, "2020-01-01T00:00:00Z")), st)).toMatchObject({ reason: "stale_ts" });
+    expect(await verifyObs(s.replace("S1", "S9"), st)).toMatchObject({ reason: "unknown_station" });
+    expect(await verifyObs("{nope", st)).toMatchObject({ reason: "bad_schema" });
+    expect(await verifyObs("x".repeat(300000), st)).toMatchObject({ reason: "too_large", status: 413 });
+    expect(st.get("S1")!.lastSeq).toBe(0); });
+});

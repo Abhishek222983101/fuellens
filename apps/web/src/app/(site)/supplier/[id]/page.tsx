@@ -1,4 +1,4 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/kit/ComingSoon";
+import { SupplierPage } from "@/components/fl/pages3";
 export const metadata: Metadata = { title: "Supplier" };
-export default function Page() { return <ComingSoon eyebrow={"Supplier"} title={"Delivered quality, with evidence"} phase={"P8"} will={["Not built yet. Planned: delivered moisture by day, claims against measured, a penalty calculator and an evidence download, all from passports."]} />; }
+export default async function Page({ params }: { params: Promise<{ id: string }> }) { const { id } = await params; return <SupplierPage id={["SUP-01","SUP-02","SUP-03"].includes(id) ? id : "SUP-03"} />; }

@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
 import { execSync } from "node:child_process";
-import { renameSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 const base = process.env.E2E_BASE ?? "http://localhost:3000", out = "../../docs/assets";
 const b = await chromium.launch();
 const shot = async (ctx, route, name, act) => { const p = await ctx.newPage(); await p.goto(base + route); await p.waitForTimeout(500); if (act) await act(p); await p.screenshot({ path: `${out}/shots/${name}.png` }); await p.close(); };
