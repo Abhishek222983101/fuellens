@@ -1,0 +1,170 @@
+[
+ {
+  "id": "A1",
+  "scene": "A",
+  "text": "A boiler is tuned for a fuel. Not the fuel that's actually on the conveyor.",
+  "caption": "A boiler is tuned for a fuel. Not the fuel that's actually on the conveyor."
+ },
+ {
+  "id": "A2",
+  "scene": "A",
+  "text": "Rice husk, bagasse, wood chips. Their moisture swings from ten to fifty percent, and the same truck can arrive dry on Monday and soaked on Tuesday.",
+  "caption": "Rice husk, bagasse, wood chips. Their moisture swings from 10 to 50 %, and the same truck can arrive dry on Monday and soaked on Tuesday."
+ },
+ {
+  "id": "A3",
+  "scene": "A",
+  "text": "Every drop of water has to be boiled off before the fuel gives any useful heat. By our calculation, going from twenty percent moisture to forty costs seven point six points of efficiency, and thirty-one percent of the energy in every kilo.",
+  "caption": "Every drop of water has to be boiled off before the fuel gives any useful heat. By our calculation, going from 20 % moisture to 40 % costs 7.6 points of efficiency, and 31 % of the energy in every kilo."
+ },
+ {
+  "id": "A4",
+  "scene": "A",
+  "text": "And nobody sees it coming. The lab result arrives hours later, and the sample comes off the top of the truck, so a poor load underneath looks fine.",
+  "caption": "And nobody sees it coming. The lab result arrives hours later, and the sample comes off the top of the truck, so a poor load underneath looks fine."
+ },
+ {
+  "id": "A5",
+  "scene": "A",
+  "text": "The operator tunes by feel, and the boiler pays for it in slag, fouling and wasted fuel.",
+  "caption": "The operator tunes by feel, and the boiler pays for it in slag, fouling and wasted fuel."
+ },
+ {
+  "id": "A6",
+  "scene": "A",
+  "text": "It's not a niche problem. India has more than forty-five thousand process boilers, and almost half the capacity burns biomass.",
+  "caption": "It's not a niche problem. India has more than 45,000 process boilers, and almost half the capacity burns biomass."
+ },
+ {
+  "id": "A7",
+  "scene": "A",
+  "text": "For a ten-ton boiler, every one percent of fuel saved is worth roughly one point six to three point seven lakh rupees a year. That's our arithmetic from public prices.",
+  "caption": "For a 10 TPH boiler, every 1 % of fuel saved is worth roughly ₹1.6 to 3.7 lakh a year. That's our arithmetic from public prices."
+ },
+ {
+  "id": "A8",
+  "scene": "A",
+  "text": "And the rules are catching up. Delhi's air commission caps boiler particulate, and India's carbon market wants evidence of what was actually fired.",
+  "caption": "And the rules are catching up. Delhi's air commission caps boiler particulate, and India's carbon market wants evidence of what was actually fired."
+ },
+ {
+  "id": "B1",
+  "scene": "B",
+  "text": "So we asked a simple question. What if a camera could tell us before the fuel burns, and the boiler could confirm it afterwards?",
+  "caption": "So we asked a simple question. What if a camera could tell us before the fuel burns, and the boiler could confirm it afterwards?"
+ },
+ {
+  "id": "B2",
+  "scene": "B",
+  "text": "That's Fuel-Lens. A camera and a scale at the feed point answer in seconds, with a range, not a single number.",
+  "caption": "That's FuelLens. A camera and a scale at the feed point answer in seconds, with a range, not a single number."
+ },
+ {
+  "id": "B3",
+  "scene": "B",
+  "text": "About twenty-two minutes later, the boiler's own response confirms it. Oxygen, steam and furnace temperature carry the signature of what just went in.",
+  "caption": "About 22 minutes later, the boiler's own response confirms it. Oxygen, steam and furnace temperature carry the signature of what just went in."
+ },
+ {
+  "id": "B4",
+  "scene": "B",
+  "text": "We fuse the two. Early but unsure, plus late but truthful. And each confirmed lot quietly corrects the camera, so it stays honest without a lab trip.",
+  "caption": "We fuse the two. Early but unsure, plus late but truthful. And each confirmed lot quietly corrects the camera, so it stays honest without a lab trip."
+ },
+ {
+  "id": "B5",
+  "scene": "B",
+  "text": "To be clear about what's new: reading fuel from the flame is published, and one company sells it. Our contribution is the early camera, the self-correction, intervals you can trust, and a record you can audit.",
+  "caption": "To be clear about what's new: reading fuel from the flame is published, and one company sells it. Our contribution is the early camera, the self-correction, intervals you can trust, and a record you can audit."
+ },
+ {
+  "id": "B6",
+  "scene": "B",
+  "text": "Every lot gets a passport. A chain of hashes, so anyone can check that nothing was edited afterwards.",
+  "caption": "Every lot gets a passport. A chain of hashes, so anyone can check that nothing was edited afterwards."
+ },
+ {
+  "id": "C1",
+  "scene": "C",
+  "text": "Here's the plan from our submission. A software twin first, then a table-top rig: a camera box, a scale, and a hot-water boiler emulator. No combustion, and every simulated part is labelled.",
+  "caption": "Here's the plan from our submission. A software twin first, then a table-top rig: a camera box, a scale, and a hot-water boiler emulator. No combustion, and every simulated part is labelled."
+ },
+ {
+  "id": "C2",
+  "scene": "C",
+  "text": "Parts come to about thirty thousand rupees, over twelve weeks, with a lab oven for ground truth.",
+  "caption": "Parts come to about ₹30,000, over 12 weeks, with a lab oven for ground truth."
+ },
+ {
+  "id": "C3",
+  "scene": "C",
+  "text": "We set eight targets with outside checks. I'll tell you which ones we've met, and which we haven't.",
+  "caption": "We set eight targets with outside checks. I'll tell you which ones we've met, and which we haven't."
+ },
+ {
+  "id": "D1",
+  "scene": "D",
+  "text": "This is the live prototype. A lot comes down the belt, and the camera answers first. Press replay, and watch the band tighten the moment the boiler speaks.",
+  "caption": "This is the live prototype. A lot comes down the belt, and the camera answers first. Press replay, and watch the band tighten the moment the boiler speaks."
+ },
+ {
+  "id": "D2",
+  "scene": "D",
+  "text": "Here the camera drifts by six points. The boiler catches it, and the correction pulls it back. Error on those lots falls from five point nine to under two.",
+  "caption": "Here the camera drifts by six points. The boiler catches it, and the correction pulls it back. Error on those lots falls from 5.9 to under 2."
+ },
+ {
+  "id": "D3",
+  "scene": "D",
+  "text": "Open any lot: early, late and fused, with the interval on a gauge. All the boiler data is simulated, and tagged that way on every screen.",
+  "caption": "Open any lot: early, late and fused, with the interval on a gauge. All the boiler data is simulated, and tagged that way on every screen."
+ },
+ {
+  "id": "D4",
+  "scene": "D",
+  "text": "This model runs in the browser. Upload a photo, and a quality gate checks it first. Blurred or dark, it refuses and says why. If it passes, you get moisture with a ninety percent interval.",
+  "caption": "This model runs in the browser. Upload a photo, and a quality gate checks it first. Blurred or dark, it refuses and says why. If it passes, you get moisture with a 90 % interval."
+ },
+ {
+  "id": "D5",
+  "scene": "D",
+  "text": "The advisor is advisory only. Ask for an unsafe setpoint, and the safety shield refuses. Ten thousand random trials, and nothing outside the limits got through.",
+  "caption": "The advisor is advisory only. Ask for an unsafe setpoint, and the safety shield refuses. 10,000 random trials, and nothing outside the limits got through."
+ },
+ {
+  "id": "D6",
+  "scene": "D",
+  "text": "Now the passport. Verify the chain and every hash recomputes. Break one event, and it points to exactly where.",
+  "caption": "Now the passport. Verify the chain and every hash recomputes. Break one event, and it points to exactly where."
+ },
+ {
+  "id": "D7",
+  "scene": "D",
+  "text": "It's backed by a real database. Station readings are signed, and forged, replayed or stale ones are quarantined.",
+  "caption": "It's backed by a real database. Station readings are signed, and forged, replayed or stale ones are quarantined."
+ },
+ {
+  "id": "E1",
+  "scene": "E",
+  "text": "Now the honest numbers. On our simulated scenario, the camera alone is off by two point eight points. Fused with the boiler, point four five.",
+  "caption": "Now the honest numbers. On our simulated scenario, the camera alone is off by 2.8 points. Fused with the boiler, 0.45."
+ },
+ {
+  "id": "E2",
+  "scene": "E",
+  "text": "On real images, our vision baseline misses its target: eight point two points against five, and eleven point seven on an unseen source. That's the gap Indian fuel photos have to close.",
+  "caption": "On real images, our vision baseline misses its target: 8.2 points against 5, and 11.7 on an unseen source. That's the gap Indian fuel photos have to close."
+ },
+ {
+  "id": "E3",
+  "scene": "E",
+  "text": "Next: an oven-dried Indian fuel dataset, the rig, and a read-only pilot on a real boiler.",
+  "caption": "Next: an oven-dried Indian fuel dataset, the rig, and a read-only pilot on a real boiler."
+ },
+ {
+  "id": "E4",
+  "scene": "E",
+  "text": "Fuel-Lens. Know the fuel before it burns.",
+  "caption": "FuelLens. Know the fuel before it burns."
+ }
+]
