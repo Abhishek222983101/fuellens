@@ -1,7 +1,7 @@
 """Vision baseline on the public WoodChip-MC dataset (Zenodo 10.5281/zenodo.14767972). CPU, MobileNetV2 transfer regression.
 Honest scope: wood chips, not Indian husk; near-duplicate images mean the in-domain split is optimistic; the cross-source number is the one to trust.
 Run via ml/vision/run.sh. Exit 3 = could not infer labels (inspect data/raw/woodchip_mc)."""
-import json, os, re, sys, random, zipfile, urllib.request, pathlib, math
+import json, os, re, sys, random, zipfile, subprocess, urllib.request, pathlib, math
 ROOT = pathlib.Path(__file__).resolve().parents[2]; RAW = ROOT / "data/raw/woodchip_mc"; OUT = ROOT / "ml/out/vision"; WEB = ROOT / "apps/web/public/eval"
 for d in (RAW, OUT, WEB): d.mkdir(parents=True, exist_ok=True)
 REC = "14767972"
@@ -13,7 +13,10 @@ def fetch():
     if total > 2.0e9 or total * 2.2 > free: sys.exit(f"dataset {total/1e9:.1f} GB vs {free/1e9:.1f} GB free: aborting to protect the disk")
     for f in files:
         dst = RAW / f["key"]
-        if not dst.exists(): urllib.request.urlretrieve(f["links"]["self"], dst)
+        for _ in range(30):
+            if dst.exists() and dst.stat().st_size == f["size"]: break
+            subprocess.run(["curl", "-L", "-sS", "-C", "-", "--retry", "20", "--retry-all-errors", "--retry-delay", "10", "-o", str(dst), f["links"]["self"]])
+        if dst.stat().st_size != f["size"]: sys.exit("download incomplete")
         if dst.suffix == ".zip": zipfile.ZipFile(dst).extractall(RAW); dst.unlink()
 def label_of(p: pathlib.Path):
     parts = [x for x in p.relative_to(RAW).parts[:-1]]
