@@ -33,7 +33,8 @@ India runs **45,226 process boilers** and **48 % of the steam capacity burns bio
 |---|---|
 | **Real code, tested** | fuel physics (parity with the Python reference), delay-aware fusion, self-calibration + guard, passport chain + independent verifier, safety shield (10,000 random trials), ROI maths |
 | **Simulated (tagged in the UI)** | camera readings (with an injected +6 pt drift), the boiler response, boiler signals, plant context |
-| **Not done** | vision model, learned boiler-response model, conformal intervals, database-backed signed ingest, supplier/CCTS pages, evaluation report, the physical rig |
+| **Real code, simulated data** | conformal intervals with adaptive coverage, signed-ingest verification (demo endpoint, nothing stored), supplier scorecard + penalty calculator, fuel-evidence pack (CSV), generated evaluation report [`ml/report.md`](ml/report.md) |
+| **Not done** | trained vision model (a baseline pipeline is scripted and runs when data can be downloaded), learned boiler-response model, database-backed ingest, the physical rig |
 Full table with evidence: [`docs/04-DELIVERY/CURRENT-STATE.md`](docs/04-DELIVERY/CURRENT-STATE.md). We built a vertical slice and say so.
 
 ## Results so far (simulated scenario, 24 lots)
@@ -43,7 +44,7 @@ Full table with evidence: [`docs/04-DELIVERY/CURRENT-STATE.md`](docs/04-DELIVERY
 | Camera, self-corrected (all 24 lots) | 2.9 |
 | Boiler-only (stand-in) | 0.6 |
 | Fused | 0.7 |
-On the 12 drifted lots alone the raw camera error is 5.9 and the self-corrected error is under 3 (asserted in the tests). The honest reading: in this simulation the boiler channel is precise, so the camera's value is answering ~22 minutes earlier and staying calibrated, not beating the boiler at the end. Real numbers need real data. Details: [`/model`](https://fuellens.vercel.app/model).
+On the 12 drifted lots alone the raw camera error is 5.9 and the self-corrected error is 1.7 (generated in `ml/report.md`). The honest reading: in this simulation the boiler channel is precise, so the camera's value is answering ~22 minutes earlier and staying calibrated, not beating the boiler at the end. Real numbers need real data. Details: [`/model`](https://fuellens.vercel.app/model).
 
 ## Architecture
 ```mermaid
@@ -60,7 +61,7 @@ Stack: Next.js (App Router) on Vercel, TypeScript core libraries, Python Fuel Tw
 ```bash
 pnpm install && pnpm dev          # http://localhost:3000
 pnpm test                         # 14 unit tests
-pnpm --filter @fl/web build && pnpm --filter @fl/web e2e   # 9 Playwright tests
+pnpm --filter @fl/web build && pnpm --filter @fl/web e2e   # 13 Playwright tests
 python3 -I ml/fuelsim/twin.py     # regenerate the simulated scenario
 python3 -I ml/reference/indirect_efficiency.py   # the efficiency reference table
 ```

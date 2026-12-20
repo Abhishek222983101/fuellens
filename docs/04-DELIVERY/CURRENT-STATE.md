@@ -11,16 +11,16 @@ Token budget ran out mid-build, so the prototype is a **working vertical slice**
 | P0 Repo, shell, deploy | **Done** | GitHub repo, Vercel project (root `apps/web`, Mumbai), env vars set, lint/typecheck/build green |
 | P1 Data + seed | **Partial.** Neon project created and credentials stored, **but the app does not use a database**: data is a seeded simulated scenario in JSON | `ml/fuelsim/twin.py` → `apps/web/src/content/data/*.json` |
 | P2 Fuel Twin | **Partial.** Fuel physics + efficiency match the reference table (TS ↔ Python, ±0.05 pt); lot generator, delay kernel and boiler series exist. **Not built:** full ODE dynamics, domain randomisation at scale, dataset CLI | `tests/core.test.ts` (SIM-T1) |
-| P3 Ingest, chain, verify | **Partial.** Canonical JSON + SHA-256 chain, browser verify, independent `tools/verify.mjs`, tamper located at the exact event. **Not built:** HMAC-signed server ingest routes, station provisioning | tests, `/passport/*` |
+| P3 Ingest, chain, verify | **Mostly done.** Chain, browser verify, independent verifier, tamper located at the exact event; HMAC-signed ingest verification (signature, sequence, time window, size, schema) with a demo endpoint that verifies but **does not store**. **Not built:** database persistence, station provisioning tool | tests, `/passport/*` |
 | P4 Vision | **Not done.** No model trained, no data downloaded, no oven-labelled dataset | `/try` says so |
 | P5 Response model | **Not done.** The boiler observation in the demo is a **stand-in** (kernel-weighted truth + noise), clearly labelled | `/model` table |
-| P6 Fusion + calibration | **Done on simulated data.** Exact Gaussian deconvolution, boiler-only self-calibration on fully confirmed lots, oven-anchored guard, recency-weighted. Conformal (CQR/ACI) **not built**: intervals are Gaussian model intervals | 14 tests incl. drift recovery (drifted lots: 5.9 → under 3 pts; all lots 3.5 → 2.9), guard freeze |
+| P6 Fusion + calibration | **Done on simulated data.** Exact Gaussian deconvolution, boiler-only self-calibration on fully confirmed lots, oven-anchored guard, recency-weighted. Split conformal + ACI is built and tested (and shown on `/model`) but the live timeline still draws Gaussian intervals | 14 tests incl. drift recovery (drifted lots: 5.9 → under 3 pts; all lots 3.5 → 2.9), guard freeze |
 | P7 Live, boiler, advisor | **Mostly done.** Live replay timeline, lot page, boiler what-if (loss bar; no sankey library), advisor with shield (10,000-trial test). Advice is a simple rule baseline, **not** a learned planner or slag forecaster. No SSE stream | 9 Playwright tests |
-| P8 Passport, supplier, CCTS | **Partial.** Passport + verify done. Supplier scorecard and CCTS pack are labelled placeholders | |
+| P8 Passport, supplier, CCTS | **Done on simulated data.** Passport + verify; supplier scorecard with penalty calculator (interval lower bound) and CSV; fuel-evidence pack with CSV, no emission factors applied | |
 | P9 Business, proofs, model | **Done.** ROI calculator (test-checked), pricing hypotheses, competitor table, proofs with honest statuses, model card, roadmap, how-it-works | |
 | P10 Landing + polish | **Mostly done.** Lens hero, tour, FAQ, axe check (no serious violations), mobile overflow test. The 21st components were fetched but **not integrated** (we wrote lighter equivalents) | screenshots, GIF |
 | P11 Rig | **Not built.** No hardware exists. Designs, BOM and safety sheet are in `docs/03-SYSTEM/HARDWARE.md` | |
-| P12 Evaluation + release | **Not done.** No `ml/report.md`; the only numbers are from the simulated scenario | |
+| P12 Evaluation + release | **Partial.** `ml/report.md` is generated from code (simulated scenario). No real-data evaluation, technical summary or release tag | |
 
 ## Real vs simulated
 - **Real code, tested:** fuel physics, fusion, self-calibration, guard, passport chain, verifier, shield, ROI maths.
