@@ -102,13 +102,13 @@ async function feed(page: import("@playwright/test").Page, kind: "noise" | "flat
   }, kind);
 }
 test("try: a textured photo passes the gate and the in-browser ONNX model returns an interval", async ({ page }) => {
-  await page.goto("/try"); await feed(page, "noise");
+  await page.goto("/try"); await page.waitForLoadState("networkidle"); await page.waitForTimeout(500); await feed(page, "noise");
   await expect(page.getByText("passed")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/\[\d+–\d+\]/)).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText("Estimate", { exact: true })).toBeVisible();
 });
 test("try: a flat grey photo is rejected with a reason and no number", async ({ page }) => {
-  await page.goto("/try"); await feed(page, "flat");
+  await page.goto("/try"); await page.waitForLoadState("networkidle"); await page.waitForTimeout(500); await feed(page, "flat");
   await expect(page.getByText("rejected")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("ul[role=alert]")).toContainText(/blurred|featureless/);
 });
