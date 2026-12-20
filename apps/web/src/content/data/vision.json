@@ -1,0 +1,24 @@
+{
+ "dataset": "WoodChip-MC (wood chips, oven-dry labels)",
+ "scope_note": "wood chips, not Indian husk. Splits are by container. Labels are rounded oven-dry group means from the dataset folders (label noise about 1 pt)",
+ "epochs": 8,
+ "held_out_source": "source2",
+ "in_domain_test": {
+  "n": 120,
+  "mae": 8.180159093812108,
+  "rmse": 10.452472304837011,
+  "r2": 0.39684858423526326
+ },
+ "cross_source_test": {
+  "n": 800,
+  "mae": 11.722492305189371,
+  "rmse": 14.376015060424663,
+  "r2": 0.034016246894416846
+ },
+ "mean_predictor_mae_in_domain": 12.166666666666666,
+ "conformal_halfwidth_pts_90": 16.235942721366882,
+ "coverage_in_domain": 0.9,
+ "coverage_cross_source": 0.72,
+ "labelled_images": 1600,
+ "simulated": false
+}

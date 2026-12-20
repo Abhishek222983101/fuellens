@@ -1,24 +1,24 @@
 {
  "dataset": "WoodChip-MC (wood chips, oven-dry labels)",
- "scope_note": "wood chips, not Indian husk; in-domain split has near-duplicate images and is optimistic",
+ "scope_note": "wood chips, not Indian husk. Splits are by container. Labels are rounded oven-dry group means from the dataset folders (label noise about 1 pt)",
  "epochs": 8,
  "held_out_source": "source2",
  "in_domain_test": {
   "n": 120,
-  "mae": 6.158789913790922,
-  "rmse": 7.491683947251581,
-  "r2": -43.34837184280626
+  "mae": 8.180159093812108,
+  "rmse": 10.452472304837011,
+  "r2": 0.39684858423526326
  },
  "cross_source_test": {
   "n": 800,
-  "mae": 5.743321478655562,
-  "rmse": 7.196817286018295,
-  "r2": -206.17671619332694
+  "mae": 11.722492305189371,
+  "rmse": 14.376015060424663,
+  "r2": 0.034016246894416846
  },
- "mean_predictor_mae_in_domain": 1.008422619047619,
- "conformal_halfwidth_pts_90": 12.149624824523926,
- "coverage_in_domain": 0.875,
- "coverage_cross_source": 0.90625,
+ "mean_predictor_mae_in_domain": 12.166666666666666,
+ "conformal_halfwidth_pts_90": 16.235942721366882,
+ "coverage_in_domain": 0.9,
+ "coverage_cross_source": 0.72,
  "labelled_images": 1600,
  "simulated": false
 }

@@ -21,5 +21,15 @@ With an 8-point boiler bias and oven samples present, calibration froze at step 
 ## Fuel physics (rice-husk-like, O2 7 %, stack 160 C)
 Efficiency 20 % moisture 78.50 %, 40 % moisture 70.87 % (7.63 pts).
 
+## Vision baseline (REAL images, wood chips)
+WoodChip-MC, MobileNetV2, 8 epochs on CPU, split by container, source source2 held out.
+| | MAE (pts) | R² | n |
+|---|---|---|---|
+| In-domain test | 8.18 | 0.40 | 120 |
+| Unseen source | 11.72 | 0.03 | 800 |
+| Guess the mean (in-domain) | 12.17 | | |
+
+Conformal 90 % half-width 16.24 pts; coverage in-domain 90 %, unseen source 72 %. Targets (5 / 8 pts) NOT met. wood chips, not Indian husk. Splits are by container. Labels are rounded oven-dry group means from the dataset folders (label noise about 1 pt).
+
 ## Not evaluated
-Vision model (not trained), learned response model (not trained), real-data coverage, hardware rig.
+Learned boiler-response model (not trained), any Indian-fuel images (none), hardware rig.

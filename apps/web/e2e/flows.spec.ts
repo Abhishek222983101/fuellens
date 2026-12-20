@@ -90,4 +90,4 @@ test("ingest endpoint refuses an unsigned reading", async ({ request }) => {
   const r = await request.post("/api/device/ingest", { data: { station: "S-DEMO", seq: 1, ts: new Date().toISOString(), lot: "L", weight_g: 1, image_hashes: [], sig: "00" } });
   expect([401, 503]).toContain(r.status());
 });
-test("model page shows conformal coverage", async ({ page }) => { await page.goto("/model"); await expect(page.getByText(/at a 90 % target/)).toBeVisible(); });
+test("model page shows conformal coverage", async ({ page }) => { await page.goto("/model"); await expect(page.getByText(/at a 90 % target/)).toBeVisible(); await expect(page.getByText(/Vision baseline on real images/)).toBeVisible(); });

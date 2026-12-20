@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import sc from "../src/content/data/scenario.json";
 import { runOnline, type Lot, type Late } from "../src/lib/core/fusion";
 import { onlineAci } from "../src/lib/core/conformal";
+import V from "../src/content/data/vision.json";
 import { FUELS, efficiency } from "../src/lib/core/fuelmodel";
 const lots = sc.lots as Lot[], late = sc.late as Late[], st = runOnline(lots, late), f = st[st.length - 1];
 const mae = (a: { mean: number }[], idx = a.map((_, i) => i)) => idx.reduce((s, i) => s + Math.abs(a[i].mean - lots[i].w_true), 0) / idx.length;
@@ -35,7 +36,6 @@ With an 8-point boiler bias and oven samples present, calibration ${frozen ? `fr
 ## Fuel physics (rice-husk-like, O2 7 %, stack 160 C)
 Efficiency 20 % moisture ${t(e20)} %, 40 % moisture ${t(e40)} % (${t(e20 - e40)} pts).
 
-## Not evaluated
-Vision model (not trained), learned response model (not trained), real-data coverage, hardware rig.
+## Vision baseline (REAL images, wood chips)\nWoodChip-MC, MobileNetV2, ${V.epochs} epochs on CPU, split by container, source ${V.held_out_source} held out.\n| | MAE (pts) | R² | n |\n|---|---|---|---|\n| In-domain test | ${t(V.in_domain_test.mae)} | ${t(V.in_domain_test.r2)} | ${V.in_domain_test.n} |\n| Unseen source | ${t(V.cross_source_test.mae)} | ${t(V.cross_source_test.r2)} | ${V.cross_source_test.n} |\n| Guess the mean (in-domain) | ${t(V.mean_predictor_mae_in_domain)} | | |\n\nConformal 90 % half-width ${t(V.conformal_halfwidth_pts_90)} pts; coverage in-domain ${(V.coverage_in_domain * 100).toFixed(0)} %, unseen source ${(V.coverage_cross_source * 100).toFixed(0)} %. Targets (5 / 8 pts) NOT met. ${V.scope_note}.\n\n## Not evaluated\nLearned boiler-response model (not trained), any Indian-fuel images (none), hardware rig.
 `);
 console.log("report written");

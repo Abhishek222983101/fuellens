@@ -20,10 +20,9 @@ def fetch():
         if dst.stat().st_size != f["size"]: sys.exit("download incomplete")
         if dst.suffix == ".zip": zipfile.ZipFile(dst).extractall(RAW); dst.unlink()
 def label_of(p: pathlib.Path):
-    parts = [x for x in p.relative_to(RAW).parts[:-1]]
-    for part in reversed(parts):
-        m = re.findall(r"(\d+(?:\.\d+)?)", part)
-        if m and 0 <= float(m[-1]) <= 100 and not re.search(r"source|batch|part|set", part, re.I): return float(m[-1])
+    """Label = the purely numeric folder just above container_k: the rounded oven-dry moisture of that container group (see moisture_labelling.xlsx)."""
+    for part in reversed(p.relative_to(RAW).parts[:-1]):
+        if re.fullmatch(r"\d+(\.\d+)?", part) and 0 <= float(part) <= 100: return float(part)
     return None
 def source_of(p):
     for part in p.relative_to(RAW).parts[:-1]:
@@ -47,7 +46,10 @@ def main():
     tf_ev = T.Compose([T.Resize((224, 224)), T.ToTensor(), T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
     srcs = sorted({d[2] for d in lab}); held = srcs[-1] if len(srcs) > 1 else None
     pool = [d for d in lab if d[2] != held]; test_x = [d for d in lab if d[2] == held] if held else []
-    random.shuffle(pool); n = len(pool); tr, cal, te = pool[: int(.7 * n)], pool[int(.7 * n): int(.85 * n)], pool[int(.85 * n):]
+    groups = {}
+    for d in pool: groups.setdefault(d[0].parent, []).append(d)   # split by container: near-duplicate images never straddle splits
+    keys = sorted(groups, key=str); random.shuffle(keys); n = len(keys)
+    tr, cal, te = ([x for k in keys[a:b] for x in groups[k]] for a, b in ((0, int(.7 * n)), (int(.7 * n), int(.85 * n)), (int(.85 * n), n)))
     class DS(torch.utils.data.Dataset):
         def __init__(s, items, tf): s.i, s.tf = items, tf
         def __len__(s): return len(s.i)
@@ -73,7 +75,7 @@ def main():
         if not items: return None
         p, y = pred(items); return float((np.abs(p - y) <= q).mean())
     base = float(np.abs(np.array([d[1] for d in te]) - np.mean([d[1] for d in tr])).mean()) if te else None
-    res = {"dataset": "WoodChip-MC (wood chips, oven-dry labels)", "scope_note": "wood chips, not Indian husk; in-domain split has near-duplicate images and is optimistic", "epochs": EPOCHS, "held_out_source": held,
+    res = {"dataset": "WoodChip-MC (wood chips, oven-dry labels)", "scope_note": "wood chips, not Indian husk. Splits are by container. Labels are rounded oven-dry group means from the dataset folders (label noise about 1 pt)", "epochs": EPOCHS, "held_out_source": held,
            "in_domain_test": stats(te), "cross_source_test": stats(test_x), "mean_predictor_mae_in_domain": base, "conformal_halfwidth_pts_90": q, "coverage_in_domain": cov(te), "coverage_cross_source": cov(test_x), "labelled_images": len(lab), "simulated": False}
     (OUT / "metrics.json").write_text(json.dumps(res, indent=1)); (WEB / "vision.json").write_text(json.dumps(res, indent=1)); torch.save(m.state_dict(), OUT / "mobilenetv2.pt"); print(json.dumps(res, indent=1))
 if __name__ == "__main__": main()
