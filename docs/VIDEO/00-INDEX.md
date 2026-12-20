@@ -1,6 +1,6 @@
 # FuelLens demo video: planning pack
 
-**What this is:** the complete pre-production for the 5-minute FuelLens video (problem in depth, idea, the plan from our deck, the live prototype, the honest numbers). Nothing is rendered yet. The pack is written so the build is mechanical and nothing is decided on the night.
+**What this is:** the complete pre-production **and build record** for the FuelLens demo video (problem in depth, idea, the plan from our deck, the live prototype, the honest numbers). **It is built: 4:34, 1080p, −14 LUFS.** See [08 · Build log](08-BUILD-LOG.md) for what was made and where it differs from the plan (notably: the voice is Cartesia, because the ElevenLabs credits were used up).
 
 **The deck itself promises this video** (slide 3 "Demo video, walkthrough (Drive link)" and slide 8 "VIDEO DEMO, Drive link"), so it is a deliverable, not an extra.
 
@@ -14,13 +14,14 @@
 | 05 | [Design and motion](05-DESIGN-MOTION.md) | The look (the product's own tokens), type, layout, motion rules, the reusable parts library |
 | 06 | [Audio](06-AUDIO.md) | Voice choice and settings, credit budget, the five causes of awkward pauses and their fixes, music, effects, loudness |
 | 07 | [Capture and pipeline](07-CAPTURE-AND-PIPELINE.md) | Capture list, what only the owner does, six jobs mapped to tools, order of work, risks (disk!), QA checklist |
+| 08 | [Build log](08-BUILD-LOG.md) | What was actually built, the pipeline as run, deviations from the plan |
 
 ## The video in one paragraph
 Open on a conveyor where fuel moisture visibly swings, then draw the efficiency curve our own code produces (20 % → 40 % moisture costs 7.6 points and 31 % of the energy per kilo). Show why nobody sees it (a hand sample from the top of a truck, a lab result hours later) in grayscale and grain, then scale (45,226 boilers), money and rules, and cut to colour as the idea begins: a camera answers first, the boiler confirms ~22 minutes later, the two are fused, and each confirmed lot quietly corrects the camera. Say plainly what is new and what is not. Walk the deck's table-top plan (marked *planned, not built*), then prove it live in seven steps on one lot, and end with the eight targets flipping over to show what is met, what is not and what is only simulated, before the product line and the links.
 
 ## Numbers at a glance
-- Length 4:50–5:00 (narration ~4:28 + ~30 s of visual-only beats), 1080p30, −14 LUFS.
-- Voice: ElevenLabs Eric, final once (~3.9k credits); Fish only for the draft animatic.
+- Length 4:34 as built (narration 4:00 + scene beats, six silent demo holds and a 9 s end card), 1080p30, −14 LUFS.
+- Voice: Cartesia sonic-3.6 "Quentin" (ElevenLabs credits were exhausted; see 08-BUILD-LOG).
 - Footage: real captures of the live product only; no wallet, no hardware, no face on camera.
 - Effort: about 4–4.5 h of focused work plus ~20 min per render.
 
