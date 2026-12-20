@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/kit/ComingSoon";
-
+import { RoadmapPage } from "@/components/fl/pages2";
 export const metadata: Metadata = { title: "Roadmap" };
-export default function Page() {
-  return <ComingSoon eyebrow={"Roadmap"} title={"Built. Simulated. On the rig. Future."} phase={"P9"} will={["Four columns with links to the vision."]} />;
-}
+export default function Page() { return <RoadmapPage />; }

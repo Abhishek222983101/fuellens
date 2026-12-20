@@ -53,7 +53,6 @@ export function runOnline(lots: Lot[], late: Late[], tauMin = 22, spread = 20, b
   for (let n = 3; n <= lots.length; n++) {
     const L = lots.slice(0, n), tNow = lots[n - 1].t0 + tauMin + spread + 10;
     const obs = late.filter((o) => o.t <= tNow).map((o) => ({ ...o, y: o.y + biasBoiler }));
-    const camera = L.map((l) => est((l.cam - cal.a) / cal.b, l.cam_sd / cal.b));
     const boilerOnly = posterior(L, obs, cal, { useCam: false });
     const nConf = L.filter((l) => l.t0 + tauMin + spread + 18 <= tNow).length;
     cal = selfCalibrate(L, boilerOnly, cal, nConf);

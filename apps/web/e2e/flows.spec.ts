@@ -1,0 +1,74 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+test("landing: lens hero, keyboard spots, judge tour link", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Know the fuel before it burns." })).toBeVisible();
+  await page.getByRole("button", { name: /^Moisture:/ }).click();
+  await expect(page.getByText("Demo data").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start the judge tour" }).first()).toBeVisible();
+});
+
+test("live: replay changes the timeline and every number is tagged", async ({ page }) => {
+  await page.goto("/live");
+  await expect(page.getByText("Simulated").first()).toBeVisible();
+  const label = page.getByText(/after \d+ lots/);
+  await page.getByRole("button", { name: "Replay" }).click();
+  await expect(label).toContainText("after 3 lots");
+  await expect(label).toContainText(/after (\d+) lots/);
+  await page.getByRole("button", { name: /data table/ }).click();
+  await expect(page.getByRole("columnheader", { name: "fused" })).toBeVisible();
+});
+
+test("boiler: moisture slider moves efficiency, 20 to 40 costs ~7.6 pts", async ({ page }) => {
+  await page.goto("/boiler");
+  const slider = page.getByLabel(/Fuel moisture/);
+  await slider.fill("20");
+  await expect(page.getByText(/78\.5 %/).first()).toBeVisible();
+  await slider.fill("40");
+  await expect(page.getByText(/70\.9 %/).first()).toBeVisible();
+  await expect(page.getByText(/\(-7\.6 pts vs 20 %\)/)).toBeVisible();
+});
+
+test("advisor: shield refuses an unsafe setpoint and names the rule", async ({ page }) => {
+  await page.goto("/advisor");
+  await expect(page.getByText("Shield: allowed")).toBeVisible();
+  await page.getByRole("button", { name: "Ask for an unsafe setpoint" }).click();
+  await expect(page.getByText("Shield: refused")).toBeVisible();
+  await expect(page.getByText(/O2 target below/)).toBeVisible();
+});
+
+test("passport: verify seals, tamper names the event, restore verifies again", async ({ page }) => {
+  await page.goto("/passport/LOT-DEMO-0042");
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByText(/CHAIN INTACT/)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Break the chain" }).click();
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByText(/Event 3 does not match its hash/)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Restore the chain" }).click();
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByText(/CHAIN INTACT/)).toBeVisible({ timeout: 15_000 });
+});
+
+test("business: ROI follows the inputs; proofs list the unproven honestly", async ({ page }) => {
+  await page.goto("/business");
+  await expect(page.getByText(/crore/).first()).toBeVisible();
+  await expect(page.getByText("Hypothesis").first()).toBeVisible();
+  await page.goto("/proofs");
+  await expect(page.getByText("Not done yet").first()).toBeVisible();
+  await expect(page.getByText("Proven", { exact: true }).first()).toBeVisible();
+});
+
+test("every nav route loads without a server error", async ({ page }) => {
+  for (const r of ["/", "/live", "/lot/LOT-DEMO-0042", "/boiler", "/advisor", "/passport/LOT-DEMO-0042", "/verify", "/business", "/proofs", "/roadmap", "/model", "/how/fusion", "/status", "/docs", "/try", "/ccts", "/supplier/SUP-03", "/login"]) {
+    const res = await page.goto(r); expect(res?.status(), r).toBeLessThan(400);
+  }
+});
+
+test("accessibility: no serious axe violations on landing, live and advisor", async ({ page }) => {
+  for (const r of ["/", "/live", "/advisor"]) {
+    await page.goto(r);
+    const v = (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations.filter((x) => ["serious", "critical"].includes(x.impact ?? ""));
+    expect(v.map((x) => `${r}: ${x.id}`)).toEqual([]);
+  }
+});

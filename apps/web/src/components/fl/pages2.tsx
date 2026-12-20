@@ -1,0 +1,107 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { PageHeader, Section, DataTag } from "@/components/kit";
+import { LOTS, STEPS } from "./data";
+import { fuelSpend } from "@/lib/core/fuelmodel";
+import { PROOFS } from "@/content/proofs";
+
+const card = "rounded-xl border border-hairline bg-surface p-5";
+const fin = STEPS[STEPS.length - 1];
+const mae = (a: { mean: number }[]) => a.reduce((s, v, i) => s + Math.abs(v.mean - LOTS[i].w_true), 0) / a.length;
+const rawMae = LOTS.reduce((s, l) => s + Math.abs(l.cam - l.w_true), 0) / LOTS.length;
+const GH = "https://github.com/Abhishek222983101/fuellens/blob/main";
+
+export function BusinessPage() {
+  const [tph, setTph] = useState(20), [price, setPrice] = useState(6.5), [save, setSave] = useState(1.5), [kind, setKind] = useState<"pellet" | "raw">("pellet");
+  const o = kind === "pellet" ? { lhv: 16, eff: 0.8 } : { lhv: 12, eff: 0.75 };
+  const sp = fuelSpend({ tph, ...o, priceRsKg: price }), yr = sp.rs * (save / 100), cost1 = 1.5e5 + 12 * 12000;
+  const tiers = [["Observe", "Fuel Radar, passport, supplier scorecard, station kit", "₹1.2–1.8 L kit + ₹10–15k / month"], ["Advise", "+ slag forecast, air/feed advice, blend advisor", "+ ₹10k / month, or 10–20 % of verified saving"], ["Evidence", "+ CCTS evidence pack, sampling-plan support, auditor access", "+ ₹10–15k / month"], ["OEM module", "Embedded in an EDGE-Live-style platform", "per connected boiler licence"]];
+  const rows = [["Thermax EDGE Live", "no", "partial", "no", "no", "no"], ["Forbes Marshall EverSense", "no", "no", "no", "no", "no"], ["Yield Dynamics TC-APC", "no", "yes", "no", "no", "no"], ["NIR / X-ray analysers", "yes (certified)", "no", "n/a", "n/a", "partial"], ["FuelLens (prototype)", "yes (± interval)", "yes (stand-in in demo)", "yes", "model interval", "yes"]];
+  return (<>
+    <PageHeader eyebrow="Business" title="Value per boiler, and what we would charge.">Every price on this page is a hypothesis to test in customer interviews. The fuel arithmetic is derived from published inputs and is linear in boiler size.</PageHeader>
+    <Section>
+      <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
+        <div className={`${card} space-y-3`}><div className="flex items-center gap-2 text-[13px] text-muted-foreground">ROI calculator <DataTag kind="hypothesis" /></div>
+          <label className="block text-[13px] text-muted-foreground">Boiler size: <b className="font-mono text-ink">{tph} TPH</b><input type="range" min={5} max={100} value={tph} onChange={(e) => setTph(+e.target.value)} className="w-full accent-[#B45309]" /></label>
+          <label className="block text-[13px] text-muted-foreground">Fuel price: <b className="font-mono text-ink">₹{price}/kg</b><input type="range" min={1} max={9} step={0.5} value={price} onChange={(e) => setPrice(+e.target.value)} className="w-full accent-[#B45309]" /></label>
+          <label className="block text-[13px] text-muted-foreground">Fuel saving from fuel-aware operation: <b className="font-mono text-ink">{save} %</b><input type="range" min={0.5} max={3} step={0.5} value={save} onChange={(e) => setSave(+e.target.value)} className="w-full accent-[#B45309]" /></label>
+          <div className="flex gap-2 text-[13px]">{(["pellet", "raw"] as const).map((k) => <button key={k} type="button" onClick={() => { setKind(k); setPrice(k === "pellet" ? 6.5 : 2); }} className={`h-8 rounded-sm border px-3 ${kind === k ? "border-brand text-brand" : "border-hairline-strong"}`}>{k === "pellet" ? "Pellets (16 MJ/kg, 80 %)" : "Raw agro-residue (12 MJ/kg, 75 %)"}</button>)}</div></div>
+        <div className={card}><dl className="space-y-3 text-[15px]">
+          <div className="flex justify-between"><dt className="text-muted-foreground">Steam per year (national mean use)</dt><dd className="font-mono">{Math.round(sp.steamT).toLocaleString("en-IN")} t</dd></div>
+          <div className="flex justify-between"><dt className="text-muted-foreground">Fuel per year</dt><dd className="font-mono">{Math.round(sp.fuelT).toLocaleString("en-IN")} t</dd></div>
+          <div className="flex justify-between"><dt className="text-muted-foreground">Fuel spend</dt><dd className="font-mono">₹{sp.crore.toFixed(2)} crore</dd></div>
+          <div className="flex justify-between"><dt className="text-muted-foreground">1 % saving</dt><dd className="font-mono">₹{sp.lakhPerPct.toFixed(1)} lakh / year</dd></div>
+          <div className="flex justify-between border-t border-hairline pt-3"><dt>Saving at {save} %</dt><dd className="font-mono text-[20px] text-brand">₹{(yr / 1e5).toFixed(1)} lakh / year</dd></div>
+          <div className="flex justify-between"><dt className="text-muted-foreground">Year-one cost (kit ₹1.5 L + ₹12k/month, hypothesis)</dt><dd className="font-mono">₹{(cost1 / 1e5).toFixed(1)} lakh</dd></div>
+          <div className="flex justify-between"><dt className="text-muted-foreground">Fuel saving alone covers it?</dt><dd className={`font-mono ${yr >= cost1 ? "text-good" : "text-warn"}`}>{yr >= cost1 ? "yes, in year one" : `no (${(cost1 / yr).toFixed(1)} yr)`}</dd></div></dl>
+          <p className="mt-3 text-[12px] text-muted-foreground">Small boilers on cheap raw fuel do not pay back on fuel alone. The case is strongest for ≥ 20 TPH, purchased pellets, and mixed coal + biomass plants. Other value (supplier disputes, slag outages, carbon evidence) is not included.</p></div>
+      </div>
+      <h2 className="mt-12 font-display text-[28px]">Pricing tiers <DataTag kind="hypothesis" /></h2>
+      <div className="mt-4 grid gap-4 md:grid-cols-4">{tiers.map(([n, d, p]) => <div key={n} className={card}><div className="font-display text-[22px]">{n}</div><p className="mt-1 text-[13.5px] text-muted-foreground">{d}</p><div className="mt-3 font-mono text-[12.5px]">{p}</div></div>)}</div>
+      <h2 className="mt-12 font-display text-[28px]">Where we stand against what exists</h2>
+      <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-[13.5px]"><thead className="text-muted-foreground"><tr><th className="py-2">Product</th><th>Fuel estimate before burn</th><th>Fuel from boiler response</th><th>Camera self-calibrates</th><th>Calibrated intervals</th><th>Evidence ledger</th></tr></thead><tbody>{rows.map((r) => <tr key={r[0]} className={`border-t border-hairline ${r[0].startsWith("FuelLens") ? "bg-brand-soft" : ""}`}>{r.map((c, i) => <td key={i} className="py-2 pr-3">{c}</td>)}</tr>)}</tbody></table></div>
+      <p className="mt-3 max-w-3xl text-[13px] text-muted-foreground">Where we lose: certified analyser accuracy, installed base, service network, supervisory control. Boiler-response fuel sensing is published and sold by others; our contribution is the early + late fusion, the self-calibration and the evidence ledger. Sources: <a className="underline" href={`${GH}/docs/01-BUSINESS/RESEARCH.md`}>research fact base</a>.</p>
+    </Section></>);
+}
+
+const ST = { proven: ["Proven", "text-good border-good/40"], simulated: ["Simulated", "text-sim border-hairline-strong"], evaluation: ["In evaluation", "text-estimate border-estimate/40"], future: ["Not done yet", "text-muted-foreground border-hairline-strong"] } as const;
+export function ProofsPage() {
+  const [f, setF] = useState<string>("all");
+  const rows = PROOFS.filter((p) => f === "all" || p.status === f), n = PROOFS.filter((p) => p.status === "proven").length;
+  return (<>
+    <PageHeader eyebrow="Proofs" title="Every claim opens something real.">{n} of {PROOFS.length} claims are proven by code that runs or a test that passes. The rest are labelled simulated or not done yet. Nothing is hidden.</PageHeader>
+    <Section><div className="flex flex-wrap gap-2 pb-4 text-[13px]">{["all", "proven", "simulated", "future"].map((k) => <button key={k} onClick={() => setF(k)} className={`h-8 rounded-sm border px-3 ${f === k ? "border-brand text-brand" : "border-hairline-strong"}`}>{k === "all" ? "All" : ST[k as keyof typeof ST][0]}</button>)}</div>
+      <ul className="divide-y divide-hairline rounded-xl border border-hairline bg-surface">{rows.map((p) => <li key={p.id} className="grid gap-2 p-4 md:grid-cols-[60px_1fr_auto]"><span className="font-mono text-[13px] text-muted-foreground">{p.id}</span>
+        <div><div className="text-[15px]">{p.claim}</div><div className="text-[13px] text-muted-foreground">{p.what}{p.note ? ` ${p.note}` : ""}</div><div className="mt-2 flex flex-wrap gap-2">{p.links.map((l) => l.href.startsWith("http") ? <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="rounded-sm border border-hairline-strong px-2 font-mono text-[11.5px] text-stamp hover:bg-brand-soft">{l.label} ↗</a> : <Link key={l.label} href={l.href} className="rounded-sm border border-hairline-strong px-2 font-mono text-[11.5px] text-stamp hover:bg-brand-soft">{l.label}</Link>)}</div></div>
+        <span className={`h-fit rounded-sm border px-2 font-mono text-[11.5px] ${ST[p.status][1]}`}>{ST[p.status][0]}</span></li>)}</ul></Section></>);
+}
+
+export function ModelPage() {
+  const rows = [["Fuel physics (heat-loss method)", "Built", "Parity test vs Python reference, ±0.05 pt; ROI arithmetic test"], ["Fuel Twin v0 (lots, kernel, boiler series)", "Built, simulated", "ml/fuelsim/twin.py, seeded, labelled SIMULATED"], ["Camera readings", "Simulated", "truth + noise + an injected +6 pt drift; no vision model trained yet"], ["Boiler-response estimate", "Simulated stand-in", "kernel-weighted truth + noise; the learned response model is not trained yet"], ["Delay-aware fusion + self-calibration + guard", "Built", "tests/core.test.ts: drift recovery, guard, fused vs single"], ["Conformal calibration (CQR + ACI)", "Not built", "intervals shown are Gaussian model intervals"], ["Vision model (MobileNetV2)", "Not built", "needs oven-labelled images; planned in docs"], ["Safety shield", "Built", "10,000 random trials, nothing outside a band accepted"], ["Passport chain + independent verifier", "Built", "tamper located at the exact event in both implementations"]];
+  return (<>
+    <PageHeader eyebrow="Model card" title="What is trained, what is simulated, what is not done.">Everything below runs in your browser from a simulated scenario of 24 lots. No real plant data is involved.</PageHeader>
+    <Section>
+      <div className="grid gap-4 md:grid-cols-4">{[["Camera, raw", rawMae], ["Camera, self-corrected", mae(fin.camera)], ["Boiler-only", mae(fin.boilerOnly)], ["Fused", mae(fin.fused)]].map(([k, v]) => <div key={k as string} className={card}><div className="text-[13px] text-muted-foreground">{k as string}: mean error</div><div className="font-mono text-[26px]">{(v as number).toFixed(2)} pts</div><DataTag kind="sim" /></div>)}</div>
+      <p className="mt-4 max-w-3xl text-[14px] text-muted-foreground">Reading the numbers honestly: the self-correction roughly halves the camera error after the injected drift. In this simulation the boiler channel is precise, so once the boiler has spoken it is slightly better than the fused value; the camera&apos;s value is that it answers about 22 minutes earlier, and stays calibrated without lab trips.</p>
+      <div className="mt-8 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-[14px]"><thead className="text-muted-foreground"><tr><th className="py-2">Component</th><th>State</th><th>Evidence</th></tr></thead><tbody>{rows.map(([a, b, c]) => <tr key={a} className="border-t border-hairline"><td className="py-2 pr-4">{a}</td><td className={`pr-4 font-mono text-[12.5px] ${b.startsWith("Not") ? "text-risk" : b.includes("imulated") ? "text-sim" : "text-good"}`}>{b}</td><td className="text-muted-foreground">{c}</td></tr>)}</tbody></table></div>
+    </Section></>);
+}
+
+export function RoadmapPage() {
+  const cols: [string, string, string[]][] = [["Built", "good", ["Bunker-based app shell, five demo roles", "Fuel physics + what-if, parity-tested", "Fuel Twin v0", "Delay-aware fusion, self-calibration, bias guard", "Passport hash chain, in-browser verify, independent verifier", "Safety shield + 10,000-trial test", "ROI and pricing hypotheses"]], ["Simulated", "sim", ["Camera readings and drift", "Boiler-response estimate (stand-in)", "Boiler signals (O₂, steam, furnace)", "Supplier and plant data"]], ["Rig (not built)", "warn", ["Fuel Station: camera box, scale, probe", "Hot-water boiler emulator", "Oven-labelled own-fuel dataset", "Firmware and safety sheet on hardware"]], ["Future", "muted-foreground", ["Vision model on Indian residues", "Learned boiler-response model, conformal intervals", "Database-backed signed ingest", "Shadow-mode plant pilot", "EDGE Live module, CCTS evidence accepted by a verifier"]]];
+  return (<><PageHeader eyebrow="Roadmap" title="Built. Simulated. On the rig. Future.">Nothing here is faked. The four columns are the honest state of the project today.</PageHeader>
+    <Section><div className="grid gap-4 md:grid-cols-4">{cols.map(([t, c, items]) => <div key={t} className={card}><div className={`font-display text-[22px] text-${c}`}>{t}</div><ul className="mt-3 space-y-2 text-[14px] text-muted-foreground">{items.map((x) => <li key={x}>· {x}</li>)}</ul></div>)}</div></Section></>);
+}
+
+export function HowPage({ slug }: { slug: string }) {
+  const S: Record<string, [string, string, string[]]> = {
+    station: ["The station", "A camera, a scale and a quality gate at the feed point.", ["Eight images with the tray shaken between shots, under fixed light", "The gate rejects blurred, saturated, empty or foreign-object frames and says why", "Weight and images are hashed and signed, with a strictly increasing sequence number", "A local model gives type and moisture with an interval, offline if needed"]],
+    fusion: ["The fusion", "The camera is early but drifts. The boiler is late but truthful. Fuse them.", ["Camera: y = α + β·w. Boiler: y(t) = Σ ρₖ(t)·wₖ, where ρ is the transport-delay kernel", "The posterior over every lot is an exact Gaussian (Bayesian deconvolution)", "Self-calibration fits α, β from boiler-only estimates on fully confirmed lots, with a pin to (0, 1)", "Guard: if the boiler disagrees with an oven sample by more than 3σ, calibration freezes"]],
+    passport: ["The passport", "A hash chain per lot that anyone can verify.", ["Each event: canonical JSON, then SHA-256 over the previous hash and the event", "Verify recomputes the chain in your browser; a second script uses only node:crypto", "Edit any byte and the first broken event is named", "Estimates are ranges; simulated values are tagged"]],
+  };
+  const [t, d, steps] = S[slug] ?? S.station;
+  return (<><PageHeader eyebrow="How it works" title={t}>{d}</PageHeader><Section><ol className="max-w-2xl space-y-3">{steps.map((s, i) => <li key={s} className={`${card} text-[15px]`}><span className="mr-2 font-mono text-brand">{i + 1}</span>{s}</li>)}</ol>
+    <div className="mt-6 flex gap-3"><Link href="/live" className="inline-flex h-10 items-center rounded-md bg-brand px-4 text-[14px] font-medium text-brand-ink hover:bg-brand-hover">See it live</Link><Link href="/proofs" className="inline-flex h-10 items-center rounded-md border border-hairline-strong px-4 text-[14px] hover:bg-surface-2">Proofs</Link></div></Section></>);
+}
+
+export function DocsPage() {
+  return (<><PageHeader eyebrow="Docs" title="The signed ingest contract (design).">Not implemented in this deployment: the app runs from a simulated scenario. The contract below is what the station and boiler link will send once the database-backed ingest (phase P3 server side) is built.</PageHeader>
+    <Section><pre className="overflow-x-auto rounded-xl border border-hairline bg-surface-2 p-5 font-mono text-[12.5px] leading-relaxed">{`POST /api/device/ingest        (design, not live)
+{ "station": "S-RIG", "seq": 1042, "ts": "2027-03-01T10:15:00Z", "lot": "LOT-...",
+  "weight_g": 1180000, "image_hashes": ["…"], "gate": {"sharp":true,"occupied":true},
+  "early": {"kind":"estimate","median":31.2,"lo":27.0,"hi":35.5,"level":0.9},
+  "sig": HMAC-SHA256(secret, canonical(body without sig)) }
+checks: size → schema → station active → ts ±300 s → seq == last+1 → constant-time HMAC → store or quarantine`}</pre>
+    <p className="mt-4 text-[14px] text-muted-foreground">Passport canonicalisation and hashing are implemented and tested today (<a className="underline" href={`${GH}/apps/web/src/lib/core/passport.ts`}>passport.ts</a>, <a className="underline" href={`${GH}/tools/verify.mjs`}>verify.mjs</a>).</p></Section></>);
+}
+
+export function StatusPage() {
+  const rows: [string, string, "live" | "future"][] = [["Web app", "running", "live"], ["Scenario data", "simulated, 24 lots", "live"], ["Database-backed ingest", "not built", "future"], ["Vision model", "not trained", "future"], ["Rig hardware", "not built", "future"]];
+  return (<><PageHeader eyebrow="Status" title="What is running right now.">Honest and short.</PageHeader><Section><ul className="divide-y divide-hairline rounded-xl border border-hairline bg-surface">{rows.map(([a, b, k]) => <li key={a} className="flex items-center justify-between px-4 py-3 text-[15px]"><span>{a}</span><span className="flex items-center gap-3 text-muted-foreground">{b}<DataTag kind={k} /></span></li>)}</ul></Section></>);
+}
+
+export function TryPage() {
+  return (<><PageHeader eyebrow="Try a photo" title="Type and moisture, with an interval.">This page needs the vision model, which is not trained yet. It needs oven-labelled images of Indian residues, which have not been collected.</PageHeader>
+    <Section><div className={`${card} max-w-2xl`}><DataTag kind="future" /><p className="mt-3 text-[15px] text-muted-foreground">When it exists, a photo dropped here runs through a quality gate and a MobileNetV2 model in your browser, and returns type and moisture as a range. Until then, see the <Link className="underline" href="/live">simulated live page</Link> to watch camera and boiler estimates fuse, and the <Link className="underline" href="/model">model card</Link> for what is and is not trained.</p></div></Section></>);
+}

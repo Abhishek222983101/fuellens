@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/kit/ComingSoon";
-
+import { ProofsPage } from "@/components/fl/pages2";
 export const metadata: Metadata = { title: "Proofs" };
-export default function Page() {
-  return <ComingSoon eyebrow={"Proofs"} title={"Every claim opens something real"} phase={"P9"} will={["A wall of claims with honest status: proven, simulated, in evaluation, future."]} />;
-}
+export default function Page() { return <ProofsPage />; }
