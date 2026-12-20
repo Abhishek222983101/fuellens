@@ -1,0 +1,24 @@
+31523 # Image Comparison Slider (wensity): Fuel Radar, camera frame vs segmentation overlay
+52878 # Lens reveal (xevrion): FuelLens hero, lens reveals moisture/ash over a fuel photo
+50438 # Gauge (xevrion): moisture gauge with interval band
+43625 # Radial Progress (kanchanasw): conformal coverage and confidence rings
+29403 # Sankey Diagram (bklitai): fuel-to-steam energy flow and losses on /boiler
+35038 # Sparkline (kuratlielia): inline trends in stat tiles
+44279 # Spark Table (isaiahbjork): batches and fleet table with sparklines
+49945 # Range slider (xevrion): what-if moisture slider
+15585 # Bounding Box Citations (extend): evidence regions on the passport image
+49218 # Heatmap Chart (noahgdev): calibration / error heatmap
+26827 # Comparison Table (mohammadshehadeh): competitor comparison
+40104 # Command Palette (adobe): judge tour and quick jump
+26923 # Segmented Tabs (micka_design): Vision | Boiler | Fused view switch
+29502 # Milestone Timeline Feature (uiable): /roadmap
+27098 # ROI Pricing Calculator (diarmuradi): /business ROI calculator
+28887 # Blueprint Tiers (arihantcodes): pricing tiers
+18429 # Data Stream (educalvolpz): live signed-readings stream
+48094 # Notification Stack (emiralbayrak038): advisor recommendations
+27081 # Feature Tab Switcher (mohammadshehadeh): landing three-walls preview
+49751 # Calendar Heatmap (themeocean): supplier fuel-quality calendar
+51551 # Forest plot line chart (organui): per-batch estimate with interval
+47455 # Scatter Marginal Histograms (paceui): predicted vs oven-dry parity plot
+29815 # Vertical Titled Stepper (sean0205): passport verify and correction steps
+49263 # Donut Chart (noahgdev): fuel mix donut (spare)

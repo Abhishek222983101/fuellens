@@ -1,0 +1,17 @@
+{
+  "name": "fuellens",
+  "private": true,
+  "description": "FuelLens: know the fuel before it burns. Camera-first, boiler-confirmed fuel intelligence for biomass boilers.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.2",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter @fl/web dev",
+    "build": "pnpm --filter @fl/web build",
+    "start": "pnpm --filter @fl/web start",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": { "tsx": "4.23.15", "typescript": "^5.9.3", "vitest": "5.1.2", "@types/node": "^22.20.7" }
+}

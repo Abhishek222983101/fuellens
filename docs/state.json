@@ -1,0 +1,22 @@
+{
+  "project_name": "FuelLens",
+  "onboarded": true,
+  "stage": "docs-complete",
+  "current_focus": "",
+  "next_question": "",
+  "open_questions": 0,
+  "assumptions": 0,
+  "handoff_ready": false,
+  "last_session": "",
+  "last_updated": "",
+  "project": "FuelLens",
+  "updated": "2026-12-20",
+  "next": "Submit PPT (20 Dec 23:59). Then PROTOTYPE P0 after owner creates repo/Vercel/Neon (Q-12).",
+  "blocking": [
+    "Q-01 team",
+    "Q-02 software-first OK",
+    "Q-05 biomass samples at venue",
+    "Q-09 dataset licences",
+    "Q-12 GitHub account"
+  ]
+}
