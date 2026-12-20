@@ -39,11 +39,11 @@ Full table with evidence: [`docs/04-DELIVERY/CURRENT-STATE.md`](docs/04-DELIVERY
 ## Results so far (simulated scenario, 24 lots)
 | Estimator | Mean error (moisture points) |
 |---|---|
-| Camera, raw (with injected drift) | 5.9 |
-| Camera, self-corrected | 2.9 |
+| Camera, raw (all 24 lots; drift injected from lot 13) | 3.5 |
+| Camera, self-corrected (all 24 lots) | 2.9 |
 | Boiler-only (stand-in) | 0.6 |
 | Fused | 0.7 |
-The honest reading: in this simulation the boiler channel is precise, so the camera's value is answering ~22 minutes earlier and staying calibrated, not beating the boiler at the end. Real numbers need real data. Details: [`/model`](https://fuellens.vercel.app/model).
+On the 12 drifted lots alone the raw camera error is 5.9 and the self-corrected error is under 3 (asserted in the tests). The honest reading: in this simulation the boiler channel is precise, so the camera's value is answering ~22 minutes earlier and staying calibrated, not beating the boiler at the end. Real numbers need real data. Details: [`/model`](https://fuellens.vercel.app/model).
 
 ## Architecture
 ```mermaid
