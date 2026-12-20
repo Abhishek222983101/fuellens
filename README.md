@@ -1,6 +1,6 @@
 <h1 align="center">FuelLens</h1>
 <p align="center"><b>Know the fuel before it burns.</b><br>Camera-first, boiler-confirmed fuel intelligence for biomass boilers, with a tamper-evident passport for every lot.</p>
-<p align="center"><a href="https://fuellens.vercel.app"><b>Live demo</b></a> · <a href="docs/00-START-HERE.md">Docs</a> · <a href="docs/04-DELIVERY/CURRENT-STATE.md">What is real</a> · <a href="docs/01-BUSINESS/BUSINESS-CASE.md">Business case</a><br><sub>Built for Thermax Innomax 2.0, theme 5: AI &amp; ML for Productivity &amp; Sustainability</sub></p>
+<p align="center"><a href="https://fuellens-sage.vercel.app"><b>Live demo</b></a> · <a href="docs/00-START-HERE.md">Docs</a> · <a href="docs/04-DELIVERY/CURRENT-STATE.md">What is real</a> · <a href="docs/01-BUSINESS/BUSINESS-CASE.md">Business case</a><br><sub>Built for Thermax Innomax 2.0, theme 5: AI &amp; ML for Productivity &amp; Sustainability</sub></p>
 
 <p align="center"><img src="docs/assets/demo.gif" alt="FuelLens demo: the lens hero, a live replay where the boiler confirms and the camera is corrected, the boiler what-if, the safety shield refusing an unsafe setpoint, and the passport verify and tamper" width="860"></p>
 
@@ -19,12 +19,12 @@ India runs **45,226 process boilers** and **48 % of the steam capacity burns bio
 ## Check it in 60 seconds (no login)
 | Open | See |
 |---|---|
-| [`/`](https://fuellens.vercel.app) | The Lens hero (move it, or use the three buttons) |
-| [`/live`](https://fuellens.vercel.app/live) | Press **Replay**: the band narrows when the boiler confirms; the camera drift gets corrected |
-| [`/boiler`](https://fuellens.vercel.app/boiler) | Drag moisture: efficiency, energy per kg, loss breakdown, ₹ |
-| [`/advisor`](https://fuellens.vercel.app/advisor) | **Ask for an unsafe setpoint**: the shield refuses and names the rule |
-| [`/passport/LOT-DEMO-0042`](https://fuellens.vercel.app/passport/LOT-DEMO-0042) | **Verify**, then **Break the chain** |
-| [`/proofs`](https://fuellens.vercel.app/proofs) | Every claim with honest status |
+| [`/`](https://fuellens-sage.vercel.app) | The Lens hero (move it, or use the three buttons) |
+| [`/live`](https://fuellens-sage.vercel.app/live) | Press **Replay**: the band narrows when the boiler confirms; the camera drift gets corrected |
+| [`/boiler`](https://fuellens-sage.vercel.app/boiler) | Drag moisture: efficiency, energy per kg, loss breakdown, ₹ |
+| [`/advisor`](https://fuellens-sage.vercel.app/advisor) | **Ask for an unsafe setpoint**: the shield refuses and names the rule |
+| [`/passport/LOT-DEMO-0042`](https://fuellens-sage.vercel.app/passport/LOT-DEMO-0042) | **Verify**, then **Break the chain** |
+| [`/proofs`](https://fuellens-sage.vercel.app/proofs) | Every claim with honest status |
 
 <p align="center"><img src="docs/assets/shots/live.png" width="49%"> <img src="docs/assets/shots/boiler.png" width="49%"><br><img src="docs/assets/shots/advisor.png" width="49%"> <img src="docs/assets/shots/passport-broken.png" width="49%"></p>
 
@@ -44,7 +44,7 @@ Full table with evidence: [`docs/04-DELIVERY/CURRENT-STATE.md`](docs/04-DELIVERY
 | Camera, self-corrected (all 24 lots) | 2.9 |
 | Boiler-only (stand-in) | 0.6 |
 | Fused | 0.7 |
-On the 12 drifted lots alone the raw camera error is 5.9 and the self-corrected error is 1.7 (generated in `ml/report.md`). The honest reading: in this simulation the boiler channel is precise, so the camera's value is answering ~22 minutes earlier and staying calibrated, not beating the boiler at the end. Real numbers need real data. Details: [`/model`](https://fuellens.vercel.app/model).
+On the 12 drifted lots alone the raw camera error is 5.9 and the self-corrected error is 1.7 (generated in `ml/report.md`). The honest reading: in this simulation the boiler channel is precise, so the camera's value is answering ~22 minutes earlier and staying calibrated, not beating the boiler at the end. Real numbers need real data. Details: [`/model`](https://fuellens-sage.vercel.app/model).
 
 ## Architecture
 ```mermaid
