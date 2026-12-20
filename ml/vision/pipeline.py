@@ -15,7 +15,8 @@ def fetch():
         dst = RAW / f["key"]
         for _ in range(30):
             if dst.exists() and dst.stat().st_size == f["size"]: break
-            subprocess.run(["curl", "-L", "-sS", "-C", "-", "--retry", "20", "--retry-all-errors", "--retry-delay", "10", "-o", str(dst), f["links"]["self"]])
+            if dst.exists(): dst.unlink()
+            subprocess.run(["curl", "-L", "-sS", "--fail", "--retry", "5", "--retry-all-errors", "--retry-delay", "10", "-o", str(dst), f["links"]["self"]])
         if dst.stat().st_size != f["size"]: sys.exit("download incomplete")
         if dst.suffix == ".zip": zipfile.ZipFile(dst).extractall(RAW); dst.unlink()
 def label_of(p: pathlib.Path):
